@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -82,9 +83,12 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     if (error != null) throw ArgumentError(error.name);
     final now = DateTime.now();
     final nextOrder = state.albums.isEmpty ? 0 : state.albums.map((a) => a.sortOrder).reduce(math.max) + 1;
+    final folderName = uniqueFolderName(name, state.albums);
+    final galleryId = Platform.isIOS ? await ref.read(mediaGalleryProvider).createAlbum(folderName) : null;
     final album = Album(
       id: _newId(now),
-      folderName: uniqueFolderName(name, state.albums),
+      folderName: folderName,
+      galleryId: galleryId,
       displayName: name,
       isVisible: true,
       sortOrder: nextOrder,
@@ -94,7 +98,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     // V18 — a new album that reuses a dismissed folder brings that folder back.
     final prefs = ref.read(appPrefsProvider);
     final dismissed = prefs.dismissedFolders;
-    if (dismissed.remove(album.folderName)) await prefs.setDismissedFolders(dismissed);
+    if (dismissed.remove(album.mediaKey)) await prefs.setDismissedFolders(dismissed);
     return album;
   }
 
@@ -206,14 +210,15 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     _syncing = true;
     try {
       final target = MediaGallery.siblingPath(album.savePath, folder);
-      final outcome = await ref.read(mediaGalleryProvider).moveFolder(album.folderName, target);
+      final outcome = await ref.read(mediaGalleryProvider).moveFolder(album.mediaKey, target,
+          galleryId: album.galleryId);
       switch (outcome.status) {
         case MoveStatus.moved:
         case MoveStatus.empty:
           await _replace(album.copyWith(
             displayName: name,
             folderName: folder,
-            relativePath: album.relativePath == null ? null : target,
+            relativePath: Platform.isIOS || album.relativePath == null ? null : target,
           ));
           refreshMedia(ref);
           return RenameResult.renamed;
@@ -239,9 +244,9 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
       if (a.id == id) removed = a;
     }
     await _commit([for (final a in state.albums) if (a.id != id) a]);
-    if (removed != null && removed.isImported) {
+    if (removed != null && (removed.isImported || Platform.isIOS)) {
       final prefs = ref.read(appPrefsProvider);
-      await prefs.setDismissedFolders({...prefs.dismissedFolders, removed.folderName});
+      await prefs.setDismissedFolders({...prefs.dismissedFolders, removed.mediaKey});
     }
   }
 

@@ -77,7 +77,9 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
     if (target == null || !mounted) return;
     final chosen = _chosen(items);
     await _run(() async {
-      final outcome = await ref.read(mediaGalleryProvider).moveAssets(chosen, target.savePath);
+      final outcome = await ref.read(mediaGalleryProvider).moveAssets(chosen, target.savePath,
+          sourceName: current.folderName, sourceGalleryId: current.galleryId,
+          targetGalleryId: target.galleryId);
       if (!mounted) return;
       switch (outcome.status) {
         case MoveStatus.moved:
@@ -89,7 +91,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
         case MoveStatus.denied:
           _snack(context.l10n.moveDenied);
         case MoveStatus.unsupported:
-          _snack(context.l10n.moveUnsupported);
+          _snack(Platform.isIOS ? context.l10n.iosMoveUnsupported : context.l10n.moveUnsupported);
       }
     });
   }
@@ -118,7 +120,8 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
       if (!mounted || count == 0) return;
       _clear();
       refreshMediaFrom(ref);
-      _snack(permanent ? context.l10n.deletedItems(count) : context.l10n.trashedItems(count));
+      _snack(permanent ? context.l10n.deletedItems(count)
+          : Platform.isIOS ? context.l10n.iosTrashedItems(count) : context.l10n.trashedItems(count));
     });
   }
 
@@ -130,7 +133,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
       }
       return widget.album;
     }));
-    final media = ref.watch(albumMediaProvider(album.folderName));
+    final media = ref.watch(albumMediaProvider(album.mediaKey));
     final items = media.valueOrNull ?? const <AssetEntity>[];
     // Drop selections whose items disappeared (moved or deleted elsewhere).
     if (media.hasValue && !media.isLoading) {
@@ -342,7 +345,7 @@ Future<Album?> _pickAlbum(BuildContext context, List<Album> albums) {
                         color: a.isVisible ? AppColors.primary : AppColors.onSurfaceMuted,
                       ),
                       title: Text(a.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(_trimSlash(a.savePath), style: AppText.caption),
+                      subtitle: Platform.isIOS ? null : Text(_trimSlash(a.savePath), style: AppText.caption),
                       onTap: () => Navigator.pop(ctx, a),
                     ),
                 ],

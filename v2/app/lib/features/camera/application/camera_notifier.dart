@@ -404,7 +404,8 @@ class CameraNotifier extends Notifier<CameraState> {
       state = state.copyWith(flashTick: state.flashTick + 1);
       await ref
           .read(mediaGalleryProvider)
-          .saveImage(file.path, relativePath: album.savePath, fallbackPath: album.fallbackSavePath);
+          .saveImage(file.path, relativePath: album.savePath, fallbackPath: album.fallbackSavePath,
+              galleryId: album.galleryId);
       await _afterSave(album);
       return null;
     } catch (_) {
@@ -437,7 +438,8 @@ class CameraNotifier extends Notifier<CameraState> {
       if (album == null) return CameraMessage.saveFailed;
       await ref
           .read(mediaGalleryProvider)
-          .saveVideo(file.path, relativePath: album.savePath, fallbackPath: album.fallbackSavePath);
+          .saveVideo(file.path, relativePath: album.savePath, fallbackPath: album.fallbackSavePath,
+              galleryId: album.galleryId);
       await _afterSave(album);
       return null;
     } catch (_) {

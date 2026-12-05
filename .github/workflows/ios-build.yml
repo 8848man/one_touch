@@ -1,0 +1,29 @@
+name: iOS build
+
+on:
+  pull_request:
+    paths:
+      - 'v2/app/**'
+      - '.github/workflows/ios-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'v2/app/**'
+      - '.github/workflows/ios-build.yml'
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.10'
+          channel: stable
+          cache: true
+      - name: Get dependencies
+        working-directory: v2/app
+        run: flutter pub get
+      - name: Build iOS without signing
+        working-directory: v2/app
+        run: flutter build ios --release --no-codesign

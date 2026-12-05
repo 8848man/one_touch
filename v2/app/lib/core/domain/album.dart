@@ -9,6 +9,7 @@ class Album {
     required this.createdAt,
     this.lastUsedAt,
     this.relativePath,
+    this.galleryId,
     this.isImported = false,
   });
 
@@ -35,6 +36,11 @@ class Album {
   /// Null for albums created in the app.
   final String? relativePath;
 
+  /// Photos album local identifier on iOS. Null on Android.
+  final String? galleryId;
+
+  String get mediaKey => galleryId ?? folderName;
+
   /// True for albums picked up from the device gallery (V15).
   final bool isImported;
 
@@ -48,6 +54,7 @@ class Album {
   Album copyWith({
     String? folderName,
     String? relativePath,
+    String? galleryId,
     String? displayName,
     bool? isVisible,
     int? sortOrder,
@@ -62,6 +69,7 @@ class Album {
       createdAt: createdAt,
       lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       relativePath: relativePath ?? this.relativePath,
+      galleryId: galleryId ?? this.galleryId,
       isImported: isImported,
     );
   }
@@ -75,6 +83,7 @@ class Album {
         'createdAt': createdAt.toIso8601String(),
         'lastUsedAt': lastUsedAt?.toIso8601String(),
         'relativePath': relativePath,
+        'galleryId': galleryId,
         'isImported': isImported,
       };
 
@@ -89,6 +98,7 @@ class Album {
       createdAt: DateTime.parse(json['createdAt'] as String),
       lastUsedAt: lastUsed == null ? null : DateTime.parse(lastUsed),
       relativePath: json['relativePath'] as String?,
+      galleryId: json['galleryId'] as String?,
       isImported: json['isImported'] as bool? ?? false,
     );
   }

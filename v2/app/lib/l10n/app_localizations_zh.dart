@@ -494,4 +494,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get purchaseNotice => '通过 Google Play 一次性付款，无订阅。购买后使用高级版功能，可能无法撤销购买。';
+
+  @override
+  String get iosMoveUnsupported => '无法从此相册移动照片。';
+
+  @override
+  String get iosRenameDenied => '无法重命名照片应用中的相册，请检查照片访问权限。';
+
+  @override
+  String get iosDeleteWithPhotosBody => '照片将移至照片应用的“最近删除”，也会从其他相册中消失。';
+
+  @override
+  String get iosStoreUnavailable => '无法连接 App Store，请稍后重试。';
+
+  @override
+  String get iosPurchaseNotice => '通过 App Store 一次性付款，无订阅。使用高级版后可能无法取消购买。';
+
+  @override
+  String iosTrashedItems(int count) {
+    return '已将 $count 项移至照片应用的“最近删除”。';
+  }
+
+  @override
+  String iosDeletedAlbumTrashed(int count) {
+    return '已删除相册，并将 $count 项移至“最近删除”。';
+  }
 }

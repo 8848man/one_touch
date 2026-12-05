@@ -148,5 +148,12 @@
   "restoreDone": "Purchase restored.",
   "restoreNone": "No purchase found for this Google account.",
   "storeUnavailable": "Can't reach the Play Store. Please try again later.",
-  "purchaseNotice": "One-time payment through Google Play, no subscription. Once you use Premium features, cancellation may be limited."
+  "purchaseNotice": "One-time payment through Google Play, no subscription. Once you use Premium features, cancellation may be limited.",
+  "iosMoveUnsupported": "Photos cannot be moved from this album.",
+  "iosRenameDenied": "Could not rename the Photos album. Check photo access in Settings.",
+  "iosDeleteWithPhotosBody": "Photos move to Recently Deleted in Photos and disappear from other albums too.",
+  "iosStoreUnavailable": "Can't reach the App Store. Please try again later.",
+  "iosPurchaseNotice": "One-time payment through the App Store, no subscription. Cancellation may be limited after using Premium.",
+  "iosTrashedItems": "Moved {count} items to Recently Deleted in Photos.",
+  "iosDeletedAlbumTrashed": "Deleted the album and moved {count} items to Recently Deleted."
 }

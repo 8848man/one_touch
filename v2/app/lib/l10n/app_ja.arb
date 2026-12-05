@@ -148,5 +148,12 @@
   "restoreDone": "購入を復元しました。",
   "restoreNone": "このGoogleアカウントに購入履歴はありません。",
   "storeUnavailable": "Playストアに接続できません。しばらくしてからお試しください。",
-  "purchaseNotice": "Google Playでの1回払いで、定期課金はありません。購入後にプレミアム機能を使うと、申込みの撤回が制限される場合があります。"
+  "purchaseNotice": "Google Playでの1回払いで、定期課金はありません。購入後にプレミアム機能を使うと、申込みの撤回が制限される場合があります。",
+  "iosMoveUnsupported": "このアルバムから写真を移動できません。",
+  "iosRenameDenied": "写真アプリのアルバム名を変更できませんでした。写真へのアクセス権を確認してください。",
+  "iosDeleteWithPhotosBody": "写真アプリの「最近削除した項目」に移動し、ほかのアルバムからも消えます。",
+  "iosStoreUnavailable": "App Storeに接続できません。しばらくしてからお試しください。",
+  "iosPurchaseNotice": "App Storeでの1回払いで、定期課金はありません。プレミアム利用後はキャンセルが制限される場合があります。",
+  "iosTrashedItems": "{count}件を写真アプリの「最近削除した項目」に移動しました。",
+  "iosDeletedAlbumTrashed": "アルバムを削除し、{count}件を「最近削除した項目」に移動しました。"
 }

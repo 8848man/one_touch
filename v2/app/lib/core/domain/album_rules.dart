@@ -132,10 +132,10 @@ bool isSystemAlbum(Album album) {
 /// video (deleted, emptied or renamed by another app). Albums created in the
 /// app are kept: their folder only appears with the first capture.
 Set<String> vanishedImportedAlbumIds(Iterable<Album> albums, Iterable<GalleryFolder> folders) {
-  final present = {for (final f in folders) if (f.count > 0) f.name.toLowerCase()};
+  final present = {for (final f in folders) if (f.count > 0) f.mediaKey.toLowerCase()};
   return {
     for (final a in albums)
-      if (a.isImported && !present.contains(a.folderName.toLowerCase())) a.id,
+      if (a.isImported && !present.contains(a.mediaKey.toLowerCase())) a.id,
   };
 }
 
@@ -145,6 +145,7 @@ class GalleryFolder {
     required this.name,
     required this.count,
     this.relativePath,
+    this.galleryId,
     this.latestAt,
   });
 
@@ -153,6 +154,9 @@ class GalleryFolder {
 
   /// e.g. `DCIM/Camera/`; null when unknown.
   final String? relativePath;
+  final String? galleryId;
+
+  String get mediaKey => galleryId ?? name;
 
   /// Creation time of the newest item, used to pick "recent" albums (V16).
   final DateTime? latestAt;
@@ -169,11 +173,11 @@ List<Album> mergeGalleryFolders(
   Set<String> dismissed = const {},
   int activateRecent = 0,
 }) {
-  final known = {for (final a in existing) a.folderName.toLowerCase()};
+  final known = {for (final a in existing) a.mediaKey.toLowerCase()};
   final skip = {for (final d in dismissed) d.toLowerCase()};
   final fresh = [
     for (final f in folders)
-      if (f.count > 0 && !known.contains(f.name.toLowerCase()) && !skip.contains(f.name.toLowerCase())) f,
+      if (f.count > 0 && !known.contains(f.mediaKey.toLowerCase()) && !skip.contains(f.mediaKey.toLowerCase())) f,
   ]..sort((a, b) {
       final at = a.latestAt, bt = b.latestAt;
       if (at == null && bt == null) return a.name.compareTo(b.name);
@@ -207,6 +211,7 @@ List<Album> mergeGalleryFolders(
       sortOrder: order++,
       createdAt: now,
       relativePath: f.relativePath,
+      galleryId: f.galleryId,
       isImported: true,
     ));
   }

@@ -561,4 +561,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get purchaseNotice =>
       'One-time payment through Google Play, no subscription. Once you use Premium features, cancellation may be limited.';
+
+  @override
+  String get iosMoveUnsupported => 'Photos cannot be moved from this album.';
+
+  @override
+  String get iosRenameDenied =>
+      'Could not rename the Photos album. Check photo access in Settings.';
+
+  @override
+  String get iosDeleteWithPhotosBody =>
+      'Photos move to Recently Deleted in Photos and disappear from other albums too.';
+
+  @override
+  String get iosStoreUnavailable =>
+      'Can\'t reach the App Store. Please try again later.';
+
+  @override
+  String get iosPurchaseNotice =>
+      'One-time payment through the App Store, no subscription. Cancellation may be limited after using Premium.';
+
+  @override
+  String iosTrashedItems(int count) {
+    return 'Moved $count items to Recently Deleted in Photos.';
+  }
+
+  @override
+  String iosDeletedAlbumTrashed(int count) {
+    return 'Deleted the album and moved $count items to Recently Deleted.';
+  }
 }

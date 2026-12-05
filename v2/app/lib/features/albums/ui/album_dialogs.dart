@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,7 +59,7 @@ enum _DeleteChoice { removeOnly, withMedia }
 /// system trash on Android 11+). System folders such as Camera ask once more.
 Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album) async {
   final counts = await ref.read(mediaGalleryProvider).countByFolder();
-  final count = counts[album.folderName] ?? 0;
+  final count = counts[album.mediaKey] ?? 0;
   if (!context.mounted) return;
   final l10n = context.l10n;
   final notifier = ref.read(albumsProvider.notifier);
@@ -99,7 +101,7 @@ Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album
   var removed = 0;
   var permanent = false;
   try {
-    final assets = await gallery.all(album.folderName);
+    final assets = await gallery.all(album.mediaKey);
     final trashed = await gallery.trash(assets);
     removed = trashed.count;
     if (trashed.unsupported) {
@@ -125,10 +127,12 @@ Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album
     showAppToast(context, l10n.deleteCanceled);
     return;
   }
+  await gallery.deleteEmptyAlbum(album.mediaKey, galleryId: album.galleryId);
   await notifier.delete(album.id);
   refreshMediaFrom(ref);
   if (context.mounted) {
-    showAppToast(context, permanent ? l10n.deletedAlbumAndPhotos(removed) : l10n.deletedAlbumTrashed(removed));
+    showAppToast(context, permanent ? l10n.deletedAlbumAndPhotos(removed)
+        : Platform.isIOS ? l10n.iosDeletedAlbumTrashed(removed) : l10n.deletedAlbumTrashed(removed));
   }
 }
 
@@ -160,7 +164,7 @@ class _DeleteChoiceDialog extends StatelessWidget {
           _ChoiceTile(
             icon: Icons.delete_outline,
             title: l10n.deleteWithPhotos(count),
-            subtitle: l10n.deleteWithPhotosBody,
+            subtitle: Platform.isIOS ? l10n.iosDeleteWithPhotosBody : l10n.deleteWithPhotosBody,
             danger: true,
             onTap: () => Navigator.pop(context, _DeleteChoice.withMedia),
           ),
