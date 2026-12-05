@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:one_touch_camera_v2/core/domain/album_rules.dart';
-import 'package:one_touch_camera_v2/core/providers.dart';
-import 'package:one_touch_camera_v2/features/albums/application/albums_controller.dart';
-import 'package:one_touch_camera_v2/features/settings/application/settings_providers.dart';
+import 'package:folderssok/core/domain/album_rules.dart';
+import 'package:folderssok/core/providers.dart';
+import 'package:folderssok/features/albums/application/albums_controller.dart';
+import 'package:folderssok/features/settings/application/settings_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -49,7 +49,8 @@ void main() {
     expect(notifier().canActivateMore, isTrue);
     await notifier().create('추가');
     expect(await notifier().setVisible(first.id, true), isFalse);
-    expect(state().albums.first.isVisible, isFalse);
+    // Turned-off albums move below the active ones (V12), so look it up by id.
+    expect(state().albums.firstWhere((a) => a.id == first.id).isVisible, isFalse);
 
     await container.read(premiumProvider.notifier).setPremium(true);
     expect(await notifier().setVisible(first.id, true), isTrue);
@@ -84,6 +85,23 @@ void main() {
     // Creating an album with that folder name brings the folder back into use.
     await notifier().create('Camera');
     expect(state().albums.map((a) => a.folderName), ['Mine', 'Camera']);
+  });
+
+  test('imported albums whose folder vanished are removed, app albums stay (V21)', () async {
+    await notifier().create('Mine');
+    await notifier().importFolders([GalleryFolder(name: 'Trip', count: 2), GalleryFolder(name: 'Work', count: 1)]);
+    expect(state().albums.map((a) => a.displayName), ['Mine', 'Trip', 'Work']);
+
+    // Not removing unless asked (e.g. limited photo access).
+    await notifier().importFolders([GalleryFolder(name: 'Trip', count: 2)]);
+    expect(state().albums, hasLength(3));
+
+    await notifier().importFolders([GalleryFolder(name: 'Trip', count: 2)], removeVanished: true);
+    expect(state().albums.map((a) => a.displayName), ['Mine', 'Trip']);
+
+    // The folder coming back is imported again (not remembered as dismissed).
+    await notifier().importFolders([GalleryFolder(name: 'Trip', count: 2), GalleryFolder(name: 'Work', count: 1)], removeVanished: true);
+    expect(state().albums.map((a) => a.displayName), ['Mine', 'Trip', 'Work']);
   });
 
   test('hiding the selected album reselects a visible one (V9) and none leaves null (V10)', () async {
@@ -128,13 +146,48 @@ void main() {
     expect(state().selectedId, a.id);
   });
 
-  test('reorder follows ReorderableListView indices (V12)', () async {
+  test('reorderSection follows ReorderableListView indices (V12)', () async {
     await notifier().create('A');
     await notifier().create('B');
     await notifier().create('C');
-    await notifier().reorder(0, 3); // move A to the end
-    expect(state().albums.map((a) => a.displayName), ['B', 'C', 'A']);
+    await notifier().reorderSection(visible: true, oldIndex: 0, newIndex: 3); // move A to the end
+    expect(state().visible.map((a) => a.displayName), ['B', 'C', 'A']);
     expect(state().albums.map((a) => a.sortOrder), [0, 1, 2]);
+  });
+
+  test('moveToSection drops an album at a position in the other section (V12/V13)', () async {
+    final a = await notifier().create('A');
+    final b = await notifier().create('B');
+    final c = await notifier().create('C');
+    await notifier().setVisible(c.id, false);
+    expect(await notifier().moveToSection(c.id, visible: true, index: 0), isTrue);
+    expect(state().visible.map((e) => e.displayName), ['C', 'A', 'B']);
+
+    await notifier().moveToSection(a.id, visible: false, index: 5); // clamped to the end
+    expect(state().hidden.map((e) => e.displayName), ['A']);
+
+    // Free limit: a 4th active album is refused.
+    await notifier().create('D');
+    expect(await notifier().moveToSection(a.id, visible: true, index: 1), isFalse);
+    expect(state().hidden.map((e) => e.id), [a.id]);
+    expect(b.isVisible, isTrue);
+  });
+
+  test('switching on goes to the end of the active section, off to the top of the inactive one (V12)', () async {
+    final a = await notifier().create('A');
+    await notifier().create('B');
+    final c = await notifier().create('C');
+    await notifier().setVisible(a.id, false);
+    await notifier().setVisible(c.id, false);
+    expect(state().visible.map((e) => e.displayName), ['B']);
+    expect(state().hidden.map((e) => e.displayName), ['C', 'A']);
+
+    await notifier().reorderSection(visible: false, oldIndex: 1, newIndex: 0);
+    expect(state().hidden.map((e) => e.displayName), ['A', 'C']);
+
+    await notifier().setVisible(c.id, true);
+    expect(state().visible.map((e) => e.displayName), ['B', 'C']);
+    expect(state().hidden.map((e) => e.displayName), ['A']);
   });
 
   test('albums and last-used selection persist across restarts (V11)', () async {

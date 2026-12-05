@@ -1,4 +1,4 @@
-package com.onetouch.app.one_touch_camera
+package com.folderssok.app
 
 import io.flutter.embedding.android.FlutterActivity
 

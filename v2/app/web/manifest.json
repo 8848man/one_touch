@@ -1,11 +1,11 @@
 {
-    "name": "원터치 v2",
-    "short_name": "원터치",
+    "name": "폴더쏙",
+    "short_name": "폴더쏙",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#231F1F",
     "theme_color": "#FB7F87",
-    "description": "A new Flutter project.",
+    "description": "고른 앨범에 바로 저장되는 카메라",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

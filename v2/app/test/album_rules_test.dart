@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:one_touch_camera_v2/core/domain/album.dart';
-import 'package:one_touch_camera_v2/core/domain/album_rules.dart';
+import 'package:folderssok/core/domain/album.dart';
+import 'package:folderssok/core/domain/album_rules.dart';
 
 Album _album(String id, String name, {bool visible = true, int order = 0, DateTime? usedAt, String? folder}) {
   return Album(
@@ -19,12 +19,12 @@ void main() {
     final existing = [_album('1', 'Travel'), _album('2', '서울 여행')];
 
     test('rejects empty and whitespace-only names', () {
-      expect(validateAlbumName('   ', existing), kEmptyNameMessage);
+      expect(validateAlbumName('   ', existing), AlbumNameError.empty);
     });
 
     test('rejects duplicates ignoring case and extra spaces (V4)', () {
-      expect(validateAlbumName(' travel ', existing), kDuplicateNameMessage);
-      expect(validateAlbumName('서울   여행', existing), kDuplicateNameMessage);
+      expect(validateAlbumName(' travel ', existing), AlbumNameError.duplicate);
+      expect(validateAlbumName('서울   여행', existing), AlbumNameError.duplicate);
     });
 
     test('allows keeping the same name when renaming the same album', () {
@@ -32,15 +32,29 @@ void main() {
     });
 
     test('rejects names longer than the limit and folder-unsafe characters', () {
-      expect(validateAlbumName('가' * (kMaxAlbumNameLength + 1), existing), isNotNull);
-      expect(validateAlbumName('a/b', existing), isNotNull);
-      expect(validateAlbumName('가' * kMaxAlbumNameLength, existing), isNull);
+      expect(validateAlbumName('a/b', existing), AlbumNameError.invalidChars);
+    });
+
+    test('counts Korean as two units: 12 English letters or 6 Korean syllables', () {
+      expect(validateAlbumName('a' * 12, existing), isNull);
+      expect(validateAlbumName('a' * 13, existing), AlbumNameError.tooLong);
+      expect(validateAlbumName('가' * 6, existing), isNull);
+      expect(validateAlbumName('가' * 7, existing), AlbumNameError.tooLong);
+      expect(validateAlbumName('여행 2026', existing), isNull); // 4 + 1 + 4 = 9
+      expect(validateAlbumName('서울여행 2026', existing), AlbumNameError.tooLong); // 8 + 1 + 4 = 13
     });
   });
 
-  test('chipLabel truncates after 10 characters (O7)', () {
+  test('chipLabel keeps names up to 12 units and cuts longer ones (O7)', () {
     expect(chipLabel('여행'), '여행');
-    expect(chipLabel('260730_서울여행입니다'), '260730_서울여..');
+    expect(chipLabel('abcdefghijkl'), 'abcdefghijkl');
+    expect(chipLabel('가나다라마바'), '가나다라마바');
+    expect(chipLabel('260730_서울여행'), '260730_서울..');
+  });
+
+  test('nameUnits / takeUnits', () {
+    expect(nameUnits('ab가'), 4);
+    expect(takeUnits('가나다라', 5), '가나');
   });
 
   test('formatMediaCount hides 0 and caps at 100+', () {
@@ -108,6 +122,33 @@ void main() {
       expect(merged.last.displayName, 'Camera (2)');
       expect(merged.last.folderName, 'Camera');
     });
+  });
+
+  test('vanishedImportedAlbumIds finds imported albums without photos only (V21)', () {
+    final albums = [
+      _album('mine', 'Mine'),
+      Album(id: 'cam', folderName: 'Camera', displayName: 'Camera', isVisible: true, sortOrder: 1, createdAt: DateTime(2026), isImported: true),
+      Album(id: 'old', folderName: 'Old', displayName: 'Old', isVisible: false, sortOrder: 2, createdAt: DateTime(2026), isImported: true),
+    ];
+    final folders = [GalleryFolder(name: 'camera', count: 3), GalleryFolder(name: 'Old', count: 0)];
+    expect(vanishedImportedAlbumIds(albums, folders), {'old'});
+  });
+
+  test('isSystemAlbum flags camera and system folders (V20)', () {
+    Album imported(String name, {String? path}) => Album(
+          id: name,
+          folderName: name,
+          displayName: name,
+          isVisible: true,
+          sortOrder: 0,
+          createdAt: DateTime(2026),
+          relativePath: path,
+          isImported: true,
+        );
+    expect(isSystemAlbum(imported('Camera', path: 'DCIM/Camera/')), isTrue);
+    expect(isSystemAlbum(imported('Screenshots')), isTrue);
+    expect(isSystemAlbum(imported('Trip', path: 'Pictures/Trip/')), isFalse);
+    expect(isSystemAlbum(_album('Camera', 'Camera')), isFalse, reason: 'created in the app');
   });
 
   test('uniqueFolderName adds a suffix only when the folder is taken', () {

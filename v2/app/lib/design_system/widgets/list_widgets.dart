@@ -63,9 +63,13 @@ class SwipeActionRow extends StatefulWidget {
     required this.actions,
     required this.child,
     this.enabled = true,
+    this.highlighted = false,
   });
 
   final Object id;
+
+  /// Tinted background, e.g. while the row is being dragged.
+  final bool highlighted;
   final ValueNotifier<Object?> openId;
   final List<SwipeAction> actions;
   final Widget child;
@@ -173,7 +177,9 @@ class _SwipeActionRowState extends State<SwipeActionRow> with SingleTickerProvid
                 offset: Offset(-t * _actionsWidth, 0),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Color.lerp(AppColors.surface, AppColors.primaryTint, t),
+                    color: widget.highlighted
+                        ? AppColors.primaryTint
+                        : Color.lerp(AppColors.surface, AppColors.primaryTint, t),
                     borderRadius: BorderRadius.circular(AppRadius.m),
                   ),
                   child: child,

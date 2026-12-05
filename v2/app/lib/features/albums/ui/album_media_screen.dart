@@ -8,6 +8,7 @@ import '../../../core/data/media_gallery.dart';
 import '../../../core/domain/album.dart';
 import '../../../core/providers.dart';
 import '../../../design_system/design_system.dart';
+import '../../../l10n/l10n.dart';
 import '../application/albums_controller.dart';
 import '../application/media_providers.dart';
 import 'asset_thumbnail.dart';
@@ -59,7 +60,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
     try {
       await job();
     } catch (_) {
-      if (mounted) _snack('처리하지 못했어요. 다시 시도해 주세요.');
+      if (mounted) _snack(context.l10n.actionFailed);
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -69,7 +70,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
     final current = _album;
     final targets = [for (final a in ref.read(albumsProvider).albums) if (a.id != current.id) a];
     if (targets.isEmpty) {
-      _snack('옮길 다른 앨범이 없어요.');
+      _snack(context.l10n.noOtherAlbum);
       return;
     }
     final target = await _pickAlbum(context, targets);
@@ -82,13 +83,13 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
         case MoveStatus.moved:
           _clear();
           refreshMediaFrom(ref);
-          _snack('${outcome.count}개를 ${target.displayName}(으)로 옮겼어요.');
+          _snack(context.l10n.movedTo(outcome.count, target.displayName));
         case MoveStatus.empty:
           break;
         case MoveStatus.denied:
-          _snack('옮기지 못했어요. 확인 창에서 허용해 주세요.');
+          _snack(context.l10n.moveDenied);
         case MoveStatus.unsupported:
-          _snack('이 기기(Android 10 이하)에서는 앨범 이동을 지원하지 않아요.');
+          _snack(context.l10n.moveUnsupported);
       }
     });
   }
@@ -105,10 +106,10 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
         if (!mounted) return;
         final ok = await showConfirmDialog(
           context,
-          title: '사진 삭제',
-          message: '${chosen.length}개 항목을 삭제할까요?',
-          note: '이 기기에는 휴지통이 없어 바로 삭제돼요.',
-          confirmLabel: '삭제',
+          title: context.l10n.deletePhotosTitle,
+          message: context.l10n.deleteItemsConfirm(chosen.length),
+          note: context.l10n.noTrashNote,
+          confirmLabel: context.l10n.delete,
         );
         if (!ok) return;
         count = await gallery.deletePermanently(chosen);
@@ -117,7 +118,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
       if (!mounted || count == 0) return;
       _clear();
       refreshMediaFrom(ref);
-      _snack(permanent ? '$count개를 삭제했어요.' : '$count개를 휴지통으로 옮겼어요. 30일 안에 갤러리 앱에서 복원할 수 있어요.');
+      _snack(permanent ? context.l10n.deletedItems(count) : context.l10n.trashedItems(count));
     });
   }
 
@@ -147,8 +148,8 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
         appBar: _selecting
             ? AppBar(
                 backgroundColor: AppColors.primaryTint,
-                leading: IconButton(icon: const Icon(Icons.close), tooltip: '선택 취소', onPressed: _clear),
-                title: Text('${_selected.length}개 선택'),
+                leading: IconButton(icon: const Icon(Icons.close), tooltip: context.l10n.cancelSelection, onPressed: _clear),
+                title: Text(context.l10n.selectedCount(_selected.length)),
                 actions: [
                   TextButton(
                     onPressed: () => setState(() {
@@ -158,7 +159,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
                         _selected.addAll(items.map((a) => a.id));
                       }
                     }),
-                    child: Text(allSelected ? '선택 해제' : '전체 선택'),
+                    child: Text(allSelected ? context.l10n.deselectAll : context.l10n.selectAll),
                   ),
                 ],
               )
@@ -172,10 +173,10 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
             : null,
         body: media.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, __) => const Center(child: Text('사진을 불러오지 못했어요.', style: AppText.body)),
+          error: (_, __) => Center(child: Text(context.l10n.loadFailed, style: AppText.body)),
           data: (items) {
             if (items.isEmpty) {
-              return const Center(child: Text('아직 찍은 사진이 없어요.', style: AppText.body));
+              return Center(child: Text(context.l10n.noPhotos, style: AppText.body));
             }
             return GridView.builder(
               padding: const EdgeInsets.all(2),
@@ -188,7 +189,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
               itemBuilder: (context, i) {
                 final asset = items[i];
                 final selected = _selected.contains(asset.id);
-                return GestureDetector(
+                return AppLongPressDetector(
                   onTap: _selecting
                       ? () => _toggle(asset)
                       : () => Navigator.of(context).push(
@@ -267,12 +268,16 @@ class _SelectionBar extends StatelessWidget {
               : Row(
                   children: [
                     Expanded(
-                      child: _BarAction(icon: Icons.drive_file_move_outline, label: '앨범 이동', onTap: onMove),
+                      child: _BarAction(
+                        icon: Icons.drive_file_move_outline,
+                        label: context.l10n.moveToAlbum,
+                        onTap: onMove,
+                      ),
                     ),
                     Expanded(
                       child: _BarAction(
                         icon: Icons.delete_outline,
-                        label: '삭제',
+                        label: context.l10n.delete,
                         color: AppColors.primary,
                         onTap: onDelete,
                       ),
@@ -322,9 +327,9 @@ Future<Album?> _pickAlbum(BuildContext context, List<Album> albums) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.s),
-              child: Text('어느 앨범으로 옮길까요?', style: AppText.title),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.s),
+              child: Text(ctx.l10n.moveTargetTitle, style: AppText.title),
             ),
             Flexible(
               child: ListView(
@@ -370,7 +375,7 @@ class _MediaViewer extends StatelessWidget {
                 children: [
                   SizedBox.square(dimension: 240, child: AssetThumbnail(asset: asset, size: 480)),
                   const SizedBox(height: AppSpace.l),
-                  const Text('동영상은 갤러리 앱에서 재생해 주세요.', style: TextStyle(color: Colors.white70)),
+                  Text(context.l10n.playInGallery, style: const TextStyle(color: Colors.white70)),
                 ],
               )
             : FutureBuilder<File?>(

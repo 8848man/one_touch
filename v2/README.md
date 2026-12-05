@@ -7,7 +7,7 @@ Figma `원터치카메라` 디자인을 기준으로 다시 만든 v2 앱. 백�
 |---|---|
 | [`sdd_v2/`](sdd_v2/README.md) | v2 명세 (가볍게: 범위·규칙·데이터·화면·진행 순서) |
 | [`design_system/`](design_system/README.md) | `reference/` 화면에서 뽑은 색·글자·간격·컴포넌트 규칙 |
-| [`app/`](app/) | Flutter 앱 (패키지 `one_touch_camera_v2`, Android 전용) |
+| [`app/`](app/) | Flutter 앱 "폴더쏙" (Dart 패키지 `folderssok`, 앱 ID `com.folderssok.app`, Android 전용) |
 
 ## 실행
 
@@ -19,7 +19,7 @@ flutter test
 flutter run            # Android 실기기 권장 (카메라·갤러리 저장 확인)
 ```
 
-- 기존 앱과 같은 기기에 함께 설치되도록 applicationId를 `...one_touch_camera_v2`로 바꿨다.
+- 앱 ID(applicationId)는 `com.folderssok.app` (2026-11-11 확정, Play 출시 후에는 바꿀 수 없음). 이전 ID `com.onetouch.app.one_touch_camera_v2`로 설치한 테스트 앱과는 다른 앱으로 설치된다.
 - 코드 생성(build_runner)은 쓰지 않는다. `pub get` 후 바로 실행된다.
 - 화면 레퍼런스: 저장소 루트의 `reference/` (Figma 프레임 캡처).
 
@@ -30,4 +30,4 @@ cd v2
 powershell -ExecutionPolicy Bypass -File tools\build_release.ps1
 ```
 
-결과: `releases/one_touch_v2-<버전>-release.apk`. 버전·이름·git 규칙은 [`AGENTS.md`](AGENTS.md)를 따른다.
+결과: `releases/folderssok-<버전>-release.apk`. 버전·이름·git 규칙은 [`AGENTS.md`](AGENTS.md)를 따른다.

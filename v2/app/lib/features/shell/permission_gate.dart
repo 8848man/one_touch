@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../design_system/design_system.dart';
+import '../../l10n/l10n.dart';
 
 /// Shows [child] once camera + gallery access is granted (screens.md §0).
 ///
@@ -80,10 +81,17 @@ class _PermissionIntroState extends ConsumerState<_PermissionIntro> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.cameraSurface,
       body: SafeArea(
-        child: Padding(
+        // Scrolls when large text sizes no longer fit the screen.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Padding(
           padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
             children: [
@@ -91,32 +99,20 @@ class _PermissionIntroState extends ConsumerState<_PermissionIntro> {
               const Icon(Icons.photo_camera_outlined, size: 48, color: AppColors.primary),
               const SizedBox(height: AppSpace.l),
               Text(
-                '시작하려면 권한이 필요해요',
+                l10n.permTitle,
                 style: AppText.title.copyWith(color: AppColors.onCamera),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpace.xl),
-              const _PermissionRow(
-                icon: Icons.photo_camera_outlined,
-                title: '카메라',
-                body: '사진과 동영상을 찍어요.',
-              ),
-              const _PermissionRow(
-                icon: Icons.photo_library_outlined,
-                title: '사진 및 동영상',
-                body: '찍은 사진을 고른 앨범에 바로 저장하고, 기존 앨범을 불러와요.',
-              ),
-              const _PermissionRow(
-                icon: Icons.mic_none,
-                title: '마이크 (선택)',
-                body: '동영상 모드를 처음 켤 때 물어봐요. 허용하지 않으면 소리 없이 녹화돼요.',
-              ),
+              _PermissionRow(icon: Icons.photo_camera_outlined, title: l10n.permCamera, body: l10n.permCameraBody),
+              _PermissionRow(icon: Icons.photo_library_outlined, title: l10n.permMedia, body: l10n.permMediaBody),
+              _PermissionRow(icon: Icons.mic_none, title: l10n.permMic, body: l10n.permMicBody),
               const Spacer(),
               if (_asked)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.m),
                   child: Text(
-                    '권한이 허용되지 않았어요. 다시 시도하거나 설정에서 직접 허용해 주세요.',
+                    l10n.permDenied,
                     textAlign: TextAlign.center,
                     style: AppText.label.copyWith(color: AppColors.primarySoft),
                   ),
@@ -125,16 +121,20 @@ class _PermissionIntroState extends ConsumerState<_PermissionIntro> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _requesting ? null : _request,
-                  child: Text(_asked ? '다시 시도' : '허용하고 시작하기'),
+                  child: Text(_asked ? l10n.retry : l10n.permAllowStart),
                 ),
               ),
               if (_asked)
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: AppColors.onCamera),
                   onPressed: () => ref.read(permissionServiceProvider).openSettings(),
-                  child: const Text('설정 열기'),
+                  child: Text(l10n.openSettings),
                 ),
             ],
+          ),
+        ),
+              ),
+            ),
           ),
         ),
       ),
