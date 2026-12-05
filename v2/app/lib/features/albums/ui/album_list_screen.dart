@@ -479,7 +479,7 @@ class _AlbumListScreenState extends ConsumerState<AlbumListScreen> with SingleTi
     final copy = _AlbumRow(
       index: 0,
       album: album,
-      countLabel: formatMediaCount(_counts[album.folderName] ?? 0),
+      countLabel: formatMediaCount(_counts[album.mediaKey] ?? 0),
       openRow: _openRow,
       editing: false,
       editController: _editController,
@@ -558,7 +558,7 @@ class _AlbumListScreenState extends ConsumerState<AlbumListScreen> with SingleTi
       flashToken: _flashTokens[album.id] ?? 0,
       index: index,
       album: album,
-      countLabel: formatMediaCount(counts[album.folderName] ?? 0),
+      countLabel: formatMediaCount(counts[album.mediaKey] ?? 0),
       openRow: _openRow,
       editing: album.id == _editingId,
       editController: _editController,

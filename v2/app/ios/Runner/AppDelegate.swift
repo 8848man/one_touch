@@ -74,6 +74,15 @@ import UIKit
           targetRequest.addAssets(assets)
           sourceRequest.removeAssets(assets)
         }
+      case "deleteAlbum":
+        guard let id = args["id"] as? String,
+              let album = self.album(id), album.canPerform(.delete) else {
+          result(false)
+          return
+        }
+        self.change(result) {
+          PHAssetCollectionChangeRequest.deleteAssetCollections([album] as NSArray)
+        }
       default:
         result(FlutterMethodNotImplemented)
       }

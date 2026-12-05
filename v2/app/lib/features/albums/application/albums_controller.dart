@@ -83,20 +83,22 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     if (error != null) throw ArgumentError(error.name);
     final now = DateTime.now();
     final nextOrder = state.albums.isEmpty ? 0 : state.albums.map((a) => a.sortOrder).reduce(math.max) + 1;
+    final folderName = uniqueFolderName(name, state.albums);
+    final galleryId = Platform.isIOS ? await ref.read(mediaGalleryProvider).createAlbum(folderName) : null;
     final album = Album(
       id: _newId(now),
-      folderName: uniqueFolderName(name, state.albums),
+      folderName: folderName,
+      galleryId: galleryId,
       displayName: name,
       isVisible: true,
       sortOrder: nextOrder,
       createdAt: now,
     );
-    if (Platform.isIOS) await ref.read(mediaGalleryProvider).createAlbum(album.folderName);
     await _commit([...state.albums, album], preferredId: album.id);
     // V18 — a new album that reuses a dismissed folder brings that folder back.
     final prefs = ref.read(appPrefsProvider);
     final dismissed = prefs.dismissedFolders;
-    if (dismissed.remove(album.folderName)) await prefs.setDismissedFolders(dismissed);
+    if (dismissed.remove(album.mediaKey)) await prefs.setDismissedFolders(dismissed);
     return album;
   }
 
@@ -208,7 +210,8 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     _syncing = true;
     try {
       final target = MediaGallery.siblingPath(album.savePath, folder);
-      final outcome = await ref.read(mediaGalleryProvider).moveFolder(album.folderName, target);
+      final outcome = await ref.read(mediaGalleryProvider).moveFolder(album.mediaKey, target,
+          galleryId: album.galleryId);
       switch (outcome.status) {
         case MoveStatus.moved:
         case MoveStatus.empty:
@@ -243,7 +246,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     await _commit([for (final a in state.albums) if (a.id != id) a]);
     if (removed != null && (removed.isImported || Platform.isIOS)) {
       final prefs = ref.read(appPrefsProvider);
-      await prefs.setDismissedFolders({...prefs.dismissedFolders, removed.folderName});
+      await prefs.setDismissedFolders({...prefs.dismissedFolders, removed.mediaKey});
     }
   }
 

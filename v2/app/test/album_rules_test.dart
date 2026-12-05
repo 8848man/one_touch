@@ -122,6 +122,18 @@ void main() {
       expect(merged.last.displayName, 'Camera (2)');
       expect(merged.last.folderName, 'Camera');
     });
+
+    test('keeps same-named iOS albums distinct by Photos identifier', () {
+      final folders = [
+        GalleryFolder(name: 'Trip', galleryId: 'photos-1', count: 2),
+        GalleryFolder(name: 'Trip', galleryId: 'photos-2', count: 3),
+      ];
+      final merged = mergeGalleryFolders(const [], folders, now: now);
+      expect(merged.map((a) => a.displayName), ['Trip', 'Trip (2)']);
+      expect(merged.map((a) => a.mediaKey), ['photos-1', 'photos-2']);
+      expect(Album.fromJson(merged.last.toJson()).galleryId, 'photos-2');
+      expect(vanishedImportedAlbumIds(merged, [folders.first]), {merged.last.id});
+    });
   });
 
   test('vanishedImportedAlbumIds finds imported albums without photos only (V21)', () {

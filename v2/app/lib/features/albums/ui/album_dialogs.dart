@@ -59,7 +59,7 @@ enum _DeleteChoice { removeOnly, withMedia }
 /// system trash on Android 11+). System folders such as Camera ask once more.
 Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album) async {
   final counts = await ref.read(mediaGalleryProvider).countByFolder();
-  final count = counts[album.folderName] ?? 0;
+  final count = counts[album.mediaKey] ?? 0;
   if (!context.mounted) return;
   final l10n = context.l10n;
   final notifier = ref.read(albumsProvider.notifier);
@@ -101,7 +101,7 @@ Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album
   var removed = 0;
   var permanent = false;
   try {
-    final assets = await gallery.all(album.folderName);
+    final assets = await gallery.all(album.mediaKey);
     final trashed = await gallery.trash(assets);
     removed = trashed.count;
     if (trashed.unsupported) {
@@ -127,7 +127,7 @@ Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album
     showAppToast(context, l10n.deleteCanceled);
     return;
   }
-  await gallery.deleteEmptyAlbum(album.folderName);
+  await gallery.deleteEmptyAlbum(album.mediaKey, galleryId: album.galleryId);
   await notifier.delete(album.id);
   refreshMediaFrom(ref);
   if (context.mounted) {

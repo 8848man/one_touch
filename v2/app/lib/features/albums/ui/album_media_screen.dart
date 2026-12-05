@@ -77,7 +77,9 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
     if (target == null || !mounted) return;
     final chosen = _chosen(items);
     await _run(() async {
-      final outcome = await ref.read(mediaGalleryProvider).moveAssets(chosen, target.savePath, sourceName: current.folderName);
+      final outcome = await ref.read(mediaGalleryProvider).moveAssets(chosen, target.savePath,
+          sourceName: current.folderName, sourceGalleryId: current.galleryId,
+          targetGalleryId: target.galleryId);
       if (!mounted) return;
       switch (outcome.status) {
         case MoveStatus.moved:
@@ -131,7 +133,7 @@ class _AlbumMediaScreenState extends ConsumerState<AlbumMediaScreen> {
       }
       return widget.album;
     }));
-    final media = ref.watch(albumMediaProvider(album.folderName));
+    final media = ref.watch(albumMediaProvider(album.mediaKey));
     final items = media.valueOrNull ?? const <AssetEntity>[];
     // Drop selections whose items disappeared (moved or deleted elsewhere).
     if (media.hasValue && !media.isLoading) {

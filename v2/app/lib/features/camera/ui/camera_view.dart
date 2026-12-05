@@ -620,7 +620,7 @@ class _LatestThumbnail extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final album = ref.watch(albumsProvider).selected;
-    final latest = album == null ? null : ref.watch(latestMediaProvider(album.folderName)).valueOrNull;
+    final latest = album == null ? null : ref.watch(latestMediaProvider(album.mediaKey)).valueOrNull;
     return Semantics(
       button: true,
       label: context.l10n.viewAlbumPhotos,
