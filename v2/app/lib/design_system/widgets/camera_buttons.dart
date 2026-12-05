@@ -4,10 +4,13 @@ import '../tokens.dart';
 
 /// Dark top bar used on the camera screen (reference 01_camera.png).
 class CameraTopBar extends StatelessWidget {
-  const CameraTopBar({super.key, required this.leading, required this.trailing});
+  const CameraTopBar({super.key, required this.leading, required this.trailing, this.center = const []});
 
   final List<Widget> leading;
   final List<Widget> trailing;
+
+  /// Camera options (flash, timer, grid) between the two ends.
+  final List<Widget> center;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +22,15 @@ class CameraTopBar extends StatelessWidget {
           height: AppSize.topBarHeight,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
-            child: Row(children: [...leading, const Spacer(), ...trailing]),
+            child: Row(
+              children: [
+                ...leading,
+                const Spacer(),
+                ...center,
+                if (center.isNotEmpty) const Spacer(),
+                ...trailing,
+              ],
+            ),
           ),
         ),
       ),
@@ -29,18 +40,21 @@ class CameraTopBar extends StatelessWidget {
 
 /// Plain white icon button sitting on a camera surface.
 class BarIconButton extends StatelessWidget {
-  const BarIconButton({super.key, required this.icon, required this.tooltip, this.onPressed});
+  const BarIconButton({super.key, required this.icon, required this.tooltip, this.onPressed, this.selected = false});
 
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// An option that is on (flash, timer, grid): tinted with the accent.
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       icon: Icon(icon),
       tooltip: tooltip,
-      color: AppColors.onCamera,
+      color: selected ? AppColors.chipSelected : AppColors.onCamera,
       disabledColor: AppColors.onCameraMuted,
       onPressed: onPressed,
     );
@@ -84,7 +98,13 @@ class ShutterButton extends StatelessWidget {
     this.recording = false,
     this.enabled = true,
     this.size = AppSize.shutterSize,
+    required this.shootLabel,
+    required this.stopLabel,
   });
+
+  /// Screen reader labels (localized by the caller).
+  final String shootLabel;
+  final String stopLabel;
 
   final VoidCallback onPressed;
   final bool recording;
@@ -99,7 +119,7 @@ class ShutterButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: active,
-      label: recording ? '녹화 정지' : '촬영',
+      label: recording ? stopLabel : shootLabel,
       child: GestureDetector(
         onTap: active ? onPressed : null,
         child: Container(
@@ -127,8 +147,17 @@ class ShutterButton extends StatelessWidget {
 
 /// Photo / video switch (reference: pink circle behind the selected icon).
 class ModeToggle extends StatelessWidget {
-  const ModeToggle({super.key, required this.isVideo, required this.onChanged, this.enabled = true});
+  const ModeToggle({
+    super.key,
+    required this.isVideo,
+    required this.onChanged,
+    required this.photoLabel,
+    required this.videoLabel,
+    this.enabled = true,
+  });
 
+  final String photoLabel;
+  final String videoLabel;
   final bool isVideo;
   final ValueChanged<bool> onChanged;
   final bool enabled;
@@ -140,14 +169,14 @@ class ModeToggle extends StatelessWidget {
       children: [
         _ModeIcon(
           icon: Icons.photo_camera,
-          label: '사진',
+          label: photoLabel,
           selected: !isVideo,
           onTap: enabled ? () => onChanged(false) : null,
         ),
         const SizedBox(width: AppSpace.m),
         _ModeIcon(
           icon: Icons.videocam,
-          label: '동영상',
+          label: videoLabel,
           selected: isVideo,
           onTap: enabled ? () => onChanged(true) : null,
         ),

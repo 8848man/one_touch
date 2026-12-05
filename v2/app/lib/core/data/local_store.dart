@@ -33,8 +33,11 @@ class AppPrefs {
 
   static const _selectedKey = 'v2.selectedAlbumId';
   static const _premiumKey = 'v2.premium';
+  static const _premiumOwnedKey = 'v2.premiumOwned';
   static const _galleryImportedKey = 'v2.galleryImported';
   static const _dismissedKey = 'v2.dismissedFolders';
+  static const _localeKey = 'v2.locale';
+  static const _textScaleKey = 'v2.textScale';
   final SharedPreferences _prefs;
 
   String? get selectedAlbumId => _prefs.getString(_selectedKey);
@@ -46,6 +49,12 @@ class AppPrefs {
 
   Future<void> setPremium(bool value) => _prefs.setBool(_premiumKey, value);
 
+  /// Last known Play purchase of premium. Cached so premium works offline;
+  /// re-checked with Play on every launch (BillingController).
+  bool get premiumOwned => _prefs.getBool(_premiumOwnedKey) ?? false;
+
+  Future<void> setPremiumOwned(bool value) => _prefs.setBool(_premiumOwnedKey, value);
+
   /// V16 — true once the first gallery import has run.
   bool get galleryImported => _prefs.getBool(_galleryImportedKey) ?? false;
 
@@ -55,4 +64,15 @@ class AppPrefs {
   Set<String> get dismissedFolders => (_prefs.getStringList(_dismissedKey) ?? const <String>[]).toSet();
 
   Future<void> setDismissedFolders(Set<String> names) => _prefs.setStringList(_dismissedKey, names.toList());
+
+  /// App language code (`ko`, `en`, `ja`, `zh`); null = follow the phone.
+  String? get localeCode => _prefs.getString(_localeKey);
+
+  Future<void> setLocaleCode(String? code) =>
+      code == null ? _prefs.remove(_localeKey) : _prefs.setString(_localeKey, code);
+
+  /// App text size multiplier on top of the phone's text size (1.0 = default).
+  double get textScale => _prefs.getDouble(_textScaleKey) ?? 1.0;
+
+  Future<void> setTextScale(double value) => _prefs.setDouble(_textScaleKey, value);
 }

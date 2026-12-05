@@ -71,8 +71,10 @@ Figma 화면은 Material 3 구성(스위치, 다이얼로그, 떠 있는 pill �
 | `RoundIconButton` | `widgets/camera_buttons.dart` | 어두운 원형 버튼 (전후면 등) | 01 |
 | `AlbumChipBar` | `widgets/album_chip_bar.dart` | 가로 스크롤 칩, 선택 칩 가운데 정렬 + 위 삼각형 표시, 스와이프 시 가장 가까운 칩에 스냅. `trailing` 자리에 `AlbumAddChip`(앨범 아이콘 + `+` 테두리 칩) | 01 |
 | `PillButton` | `widgets/list_widgets.dart` | `primarySoft` 배경 pill, 아이콘 + 글자, 그림자 약하게 | 05 |
-| `SwipeActionRow` | `widgets/list_widgets.dart` | 왼쪽 스와이프로 오른쪽 액션 버튼 노출, 열린 상태는 `primaryTint` | 06 |
+| `SwipeActionRow` | `widgets/list_widgets.dart` | 왼쪽 스와이프로 오른쪽 액션 버튼 노출, 열린 상태는 `primaryTint`. `highlighted`면 항상 `primaryTint` (드래그 중인 행) | 06 |
 | `AppDialog` | `widgets/app_dialog.dart` | 제목 + 본문/입력 + 오른쪽 정렬 텍스트 버튼 (`primary`) | 03, 11 |
+| `showAppToast` | `widgets/app_toast.dart` | 화면 아래쪽 어두운(`cameraSurface` 92%) 알약 메시지, 2초 뒤 사라짐. 다이얼로그 위에도 보인다 (스낵바는 다이얼로그 뒤에 가려짐) | — |
+| `AppTextScaler` | `text_scaling.dart` | 휴대폰 글꼴 배율 × 앱 글꼴 설정, 원래 크기의 최대 1.6배. `app.dart`의 `MaterialApp.builder`에서 적용 | — |
 | 스위치 | 테마 (`SwitchThemeData`) | on: `primary` 트랙 + 흰 손잡이 / off: `switchOffTrack` + 회색 손잡이·테두리 | 05 |
 
 ## 5. 모션
@@ -82,4 +84,7 @@ Figma 화면은 Material 3 구성(스위치, 다이얼로그, 떠 있는 pill �
 | 칩 스냅 | 250ms easeOutCubic |
 | 스와이프 행 열기/닫기 | 200ms easeOut |
 | 촬영 플래시 | 흰 오버레이 0→0.6→0, 150ms |
+| 앨범 행 칸 이동 (`AppMotion.move`) | 500ms `easeInCubic` (점점 가속). 들린 모양 복사본이 이동 |
+| 이동 후 강조 (`AppMotion.flash`) | `primary` 채움 0→28%→0 두 번, 총 1200ms (사인 곡선) |
+| 드래그 중 다른 행 | 투명도 30%, 150ms |
 | 다이얼로그 | Material 기본 |

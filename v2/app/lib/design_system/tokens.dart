@@ -37,11 +37,21 @@ abstract final class AppSize {
   static const double sideButtonSize = 44;
   static const double swipeActionWidth = 48;
   static const double chipBarHeight = 48;
+
+  /// Extra space between the shutter row and the chip bar (the bar adds
+  /// its own headroom on top: ~20 dp visible gap in total).
+  static const double shutterChipGap = 1;
+
+  /// Space under the camera's album chips, above the system navigation area.
+  static const double chipBottomGap = 32;
   static const double railWidth = 56;
   static const double expandedControlsWidth = 104;
 
   /// Width at which the foldable "expanded" layout kicks in (screens.md §7).
   static const double expandedBreakpoint = 600;
+
+  /// Below this height a wide screen is a phone in landscape: no split view.
+  static const double splitMinHeight = 480;
 }
 
 abstract final class AppRadius {
@@ -63,4 +73,11 @@ abstract final class AppMotion {
   static const fast = Duration(milliseconds: 150);
   static const swipe = Duration(milliseconds: 200);
   static const snap = Duration(milliseconds: 250);
+
+  /// An album row travelling between list sections (accelerating).
+  static const move = Duration(milliseconds: 500);
+  static const moveCurve = Curves.easeInCubic;
+
+  /// Two "fade in, fade out" highlight pulses after a row moved.
+  static const flash = Duration(milliseconds: 1200);
 }

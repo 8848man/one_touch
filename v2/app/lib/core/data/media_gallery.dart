@@ -89,16 +89,20 @@ class MediaGallery {
 
   Future<List<AssetPathEntity>> _paths() async {
     try {
-      return await PhotoManager.getAssetPathList(
-        type: RequestType.common,
-        hasAll: false,
-        filterOption: FilterOptionGroup(
-          orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
-        ),
-      );
+      return await _fetchPaths();
     } catch (_) {
       return const [];
     }
+  }
+
+  Future<List<AssetPathEntity>> _fetchPaths() {
+    return PhotoManager.getAssetPathList(
+      type: RequestType.common,
+      hasAll: false,
+      filterOption: FilterOptionGroup(
+        orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
+      ),
+    );
   }
 
   /// Photo + video count per folder name. Several MediaStore buckets with the
@@ -114,9 +118,12 @@ class MediaGallery {
 
   /// Every non-empty gallery folder with its newest item (sdd_v2 V15). Buckets
   /// that share a name are merged; the newest one decides the save path.
+  ///
+  /// Throws when the gallery cannot be read, so callers never mistake a
+  /// failed read for "every folder was deleted" (V21).
   Future<List<GalleryFolder>> scanFolders() async {
     final byName = <String, GalleryFolder>{};
-    for (final path in await _paths()) {
+    for (final path in await _fetchPaths()) {
       final count = await path.assetCountAsync;
       if (count == 0) continue;
       AssetEntity? newest;
@@ -155,6 +162,52 @@ class MediaGallery {
     if (path == null || path.isEmpty || path.startsWith('/')) return null;
     return path;
   }
+
+  ValueChanged<MethodCall>? _changeCallback;
+
+  /// V21 — calls [onChange] whenever MediaStore reports a change (photos
+  /// taken, deleted or moved by any app). Only while the app is in the
+  /// foreground; see [unwatch].
+  Future<void> watch(VoidCallback onChange) async {
+    if (_changeCallback != null) return;
+    void callback(MethodCall _) => onChange();
+    _changeCallback = callback;
+    try {
+      PhotoManager.addChangeCallback(callback);
+      await PhotoManager.startChangeNotify();
+    } catch (_) {
+      // No plugin (tests) or not supported: the app still syncs on resume.
+    }
+  }
+
+  Future<void> unwatch() async {
+    final callback = _changeCallback;
+    if (callback == null) return;
+    _changeCallback = null;
+    try {
+      PhotoManager.removeChangeCallback(callback);
+      await PhotoManager.stopChangeNotify();
+    } catch (_) {}
+  }
+
+  /// True only with full photo/video access. With Android 14 "selected
+  /// photos only" access most folders look empty, so the app must not treat
+  /// them as deleted (V21).
+  Future<bool> hasFullAccess() async {
+    try {
+      final state = await PhotoManager.getPermissionState(
+        requestOption: const PermissionRequestOption(
+          androidPermission: AndroidPermission(type: RequestType.common, mediaLocation: false),
+        ),
+      );
+      return state == PermissionState.authorized;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Every photo and video in [folderName] (album delete, V20).
+  Future<List<AssetEntity>> all(String folderName) => list(folderName, limit: 1 << 30);
 
   /// Newest-first media in [folderName], capped at [limit].
   Future<List<AssetEntity>> list(String folderName, {int limit = 300}) async {

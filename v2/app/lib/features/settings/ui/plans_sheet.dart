@@ -2,29 +2,50 @@ import 'package:flutter/material.dart';
 
 import '../../../core/domain/album_rules.dart';
 import '../../../design_system/tokens.dart';
+import '../../../l10n/l10n.dart';
+import 'payment_dialog.dart';
 
 /// 요금제 안내 (scope.md O4). Informational only — no payment in the prototype.
 Future<void> showPlansSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.zero,
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: const [
-            Text('요금제 안내', style: AppText.title),
-            SizedBox(height: AppSpace.l),
-            _PlanCard(title: '무료', description: '앨범을 $kFreeActiveAlbumLimit개까지 켜 두고 쓸 수 있어요.'),
-            SizedBox(height: AppSpace.m),
+          children: [
+            Text(ctx.l10n.plansTitle, style: AppText.title),
+            const SizedBox(height: AppSpace.l),
+            _PlanCard(title: ctx.l10n.planFree, description: ctx.l10n.planFreeBody(kFreeActiveAlbumLimit)),
+            const SizedBox(height: AppSpace.m),
             _PlanCard(
-              title: '프리미엄',
-              description: '켜 둘 수 있는 앨범 수에 제한이 없어요.\n결제는 준비 중이에요. 설정의 "프리미엄 체험"으로 미리 써 보세요.',
+              title: ctx.l10n.premium,
+              description: ctx.l10n.planPremiumBody,
               highlighted: true,
+              price: const PremiumPriceTag(alignment: CrossAxisAlignment.start),
+            ),
+            const SizedBox(height: AppSpace.l),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size.fromHeight(48),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: () {
+                Navigator.pop(ctx);
+                showPaymentDialog(context);
+              },
+              child: Text(ctx.l10n.startPremium),
             ),
           ],
+        ),
         ),
       ),
     ),
@@ -32,9 +53,10 @@ Future<void> showPlansSheet(BuildContext context) {
 }
 
 class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.title, required this.description, this.highlighted = false});
+  const _PlanCard({required this.title, required this.description, this.highlighted = false, this.price});
 
   final String title;
+  final Widget? price;
   final String description;
   final bool highlighted;
 
@@ -53,6 +75,7 @@ class _PlanCard extends StatelessWidget {
           Text(title, style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpace.xs),
           Text(description, style: AppText.label.copyWith(color: AppColors.onSurfaceMuted)),
+          if (price != null) ...[const SizedBox(height: AppSpace.s), price!],
         ],
       ),
     );

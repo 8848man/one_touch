@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.onetouch.app" "\0"
-            VALUE "FileDescription", "one_touch_camera_v2" "\0"
+            VALUE "CompanyName", "folderssok" "\0"
+            VALUE "FileDescription", "folderssok" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "one_touch_camera_v2" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.onetouch.app. All rights reserved." "\0"
-            VALUE "OriginalFilename", "one_touch_camera_v2.exe" "\0"
-            VALUE "ProductName", "one_touch_camera_v2" "\0"
+            VALUE "InternalName", "folderssok" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 folderssok. All rights reserved." "\0"
+            VALUE "OriginalFilename", "folderssok.exe" "\0"
+            VALUE "ProductName", "folderssok" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

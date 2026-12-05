@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../tokens.dart';
 
@@ -8,13 +9,17 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   String? note,
-  String confirmLabel = '확인',
-  String cancelLabel = '취소',
+  String? confirmLabel,
+  String? cancelLabel,
 }) async {
+  // Default button labels come from Flutter's own translations.
+  final material = MaterialLocalizations.of(context);
   final result = await showDialog<bool>(
     context: context,
     barrierColor: AppColors.scrim,
     builder: (ctx) => AlertDialog(
+      // Scrolls instead of overflowing with large text sizes.
+      scrollable: true,
       title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -28,8 +33,14 @@ Future<bool> showConfirmDialog(
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(cancelLabel)),
-        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(confirmLabel)),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(cancelLabel ?? material.cancelButtonLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirmLabel ?? material.okButtonLabel),
+        ),
       ],
     ),
   );
@@ -45,7 +56,8 @@ Future<String?> showNameInputDialog(
   required String? Function(String value) validate,
   String initialValue = '',
   String hint = '',
-  int maxLength = 20,
+  int? maxLength,
+  List<TextInputFormatter>? inputFormatters,
 }) {
   return showDialog<String>(
     context: context,
@@ -56,6 +68,7 @@ Future<String?> showNameInputDialog(
       initialValue: initialValue,
       hint: hint,
       maxLength: maxLength,
+      inputFormatters: inputFormatters,
     ),
   );
 }
@@ -67,13 +80,15 @@ class _NameInputDialog extends StatefulWidget {
     required this.initialValue,
     required this.hint,
     required this.maxLength,
+    required this.inputFormatters,
   });
 
   final String title;
   final String? Function(String value) validate;
   final String initialValue;
   final String hint;
-  final int maxLength;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<_NameInputDialog> createState() => _NameInputDialogState();
@@ -102,12 +117,15 @@ class _NameInputDialogState extends State<_NameInputDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final material = MaterialLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: TextField(
         controller: _controller,
         autofocus: true,
         maxLength: widget.maxLength,
+        inputFormatters: widget.inputFormatters,
         textInputAction: TextInputAction.done,
         onChanged: (_) => setState(() => _error = null),
         onSubmitted: (_) => _submit(),
@@ -119,12 +137,12 @@ class _NameInputDialogState extends State<_NameInputDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('취소')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(material.cancelButtonLabel)),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: _controller,
           builder: (context, value, _) => TextButton(
             onPressed: value.text.trim().isEmpty ? null : _submit,
-            child: const Text('확인'),
+            child: Text(material.okButtonLabel),
           ),
         ),
       ],

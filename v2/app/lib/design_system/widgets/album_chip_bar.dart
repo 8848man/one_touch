@@ -41,6 +41,13 @@ class _AlbumChipBarState extends State<AlbumChipBar> {
   final _keys = <String, GlobalKey>{};
   bool _programmatic = false;
 
+  /// Chip widths depend on the text size and the bar on the screen width:
+  /// when either changes (font size setting, rotation) the selected chip
+  /// is centered again.
+  TextScaler? _textScaler;
+  double? _width;
+  bool _recenterOnLayout = false;
+
   GlobalKey _keyFor(String id) => _keys.putIfAbsent(id, () => GlobalKey());
 
   @override
@@ -50,9 +57,22 @@ class _AlbumChipBarState extends State<AlbumChipBar> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scaler = MediaQuery.textScalerOf(context);
+    // The text size is changed in Settings, while this screen is covered
+    // (offstage, not laid out). Centering right away would measure stale
+    // chips, so it waits for the next layout — when the camera is visible.
+    if (_textScaler != null && _textScaler != scaler) _recenterOnLayout = true;
+    _textScaler = scaler;
+  }
+
+  @override
   void didUpdateWidget(AlbumChipBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final orderChanged = oldWidget.items.map((e) => e.id).join('|') != widget.items.map((e) => e.id).join('|');
+    // Labels too: a rename changes a chip's width.
+    String signature(List<AlbumChipItem> items) => items.map((e) => '${e.id}:${e.label}').join('|');
+    final orderChanged = signature(oldWidget.items) != signature(widget.items);
     if (oldWidget.selectedId != widget.selectedId || orderChanged) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected());
     }
@@ -112,6 +132,12 @@ class _AlbumChipBarState extends State<AlbumChipBar> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double side = math.max(0.0, constraints.maxWidth / 2 - 24);
+        // Runs during layout, so only when the bar is on screen.
+        if (_recenterOnLayout || (_width != null && _width != constraints.maxWidth)) {
+          _recenterOnLayout = false;
+          WidgetsBinding.instance.addPostFrameCallback((_) => _centerSelected(animate: false));
+        }
+        _width = constraints.maxWidth;
         return SizedBox(
           key: _barKey,
           height: AppSize.chipBarHeight,
@@ -148,16 +174,19 @@ class _AlbumChipBarState extends State<AlbumChipBar> {
 
 /// "New album" chip at the end of the chip bar (screens.md §1).
 class AlbumAddChip extends StatelessWidget {
-  const AlbumAddChip({super.key, required this.onTap});
+  const AlbumAddChip({super.key, required this.onTap, required this.label});
 
   final VoidCallback? onTap;
+
+  /// Screen reader label, e.g. "새 앨범".
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     final color = onTap == null ? AppColors.onCameraMuted.withValues(alpha: 0.4) : AppColors.onCamera;
     return Semantics(
       button: true,
-      label: '새 앨범',
+      label: label,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

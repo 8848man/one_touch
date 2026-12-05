@@ -22,6 +22,7 @@ MVP 명세(`../../sdd/`)에서 바뀌지 않은 내용은 다시 쓰지 않고 �
 | [data-model.md](data-model.md) | 엔티티와 로컬 저장 방식 |
 | [screens.md](screens.md) | 화면별 동작 (카메라, 앨범 리스트, 다이얼로그, 설정, 폴더블) |
 | [implementation-plan.md](implementation-plan.md) | 구현 순서와 진행 상태 |
+| [localization.md](localization.md) | 앱 이름(폴더쏙)·해외 배포 로컬라이징 가이드 |
 | [../design_system/README.md](../design_system/README.md) | 디자인 토큰과 컴포넌트 |
 
 ## 우선순위

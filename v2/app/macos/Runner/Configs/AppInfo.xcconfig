@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = one_touch_camera_v2
+PRODUCT_NAME = folderssok
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.onetouch.app.oneTouchCameraV2
+PRODUCT_BUNDLE_IDENTIFIER = com.folderssok.app
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.onetouch.app. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 folderssok. All rights reserved.

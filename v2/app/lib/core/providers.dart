@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/billing_service.dart';
 import 'data/device_services.dart';
 import 'data/local_store.dart';
 import 'data/media_gallery.dart';
@@ -21,6 +22,8 @@ final mediaGalleryProvider = Provider<MediaGallery>((ref) => MediaGallery());
 final cameraServiceProvider = Provider<CameraService>((ref) => CameraService());
 
 final permissionServiceProvider = Provider<PermissionService>((ref) => PermissionService());
+
+final billingServiceProvider = Provider<BillingService>((ref) => BillingService());
 
 /// Permission state. Starts by reading the current status (no dialog);
 /// dialogs are shown only through [PermissionNotifier.requestEssentials] and

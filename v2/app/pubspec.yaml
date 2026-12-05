@@ -1,7 +1,7 @@
-name: one_touch_camera_v2
-description: "One-Touch Camera v2 prototype — see ../sdd_v2/README.md"
+name: folderssok
+description: "폴더쏙 (FolderSsok) — see ../sdd_v2/README.md"
 publish_to: 'none'
-version: 2.2.0+3
+version: 2.7.2+11
 
 environment:
   sdk: ^3.8.1
@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   cupertino_icons: ^1.0.8
   camera: ^0.11.2+1
   photo_manager: ^3.9.0
@@ -16,6 +19,10 @@ dependencies:
   flutter_riverpod: 2.6.1
   shared_preferences: ^2.3.3
   package_info_plus: ^8.1.2
+  url_launcher: ^6.3.1
+  # Play Billing Library 8+ (Play Console requirement): needs Flutter 3.38+.
+  in_app_purchase: ^3.3.0
+  in_app_purchase_android: ^0.5.0
 
 dev_dependencies:
   flutter_test:
@@ -24,3 +31,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+  assets:
+    # Terms (Korean only) and data notice (per language): settings screen.
+    - assets/docs/

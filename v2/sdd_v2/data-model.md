@@ -32,9 +32,12 @@ version: 1.0
 | 키 | 타입 | 설명 |
 |---|---|---|
 | `v2.selectedAlbumId` | String? | 마지막 촬영 앨범 (V11) |
-| `v2.premium` | bool | 프리미엄 체험 스위치 (V13, 결제 없음) |
+| `v2.premium` | bool | 프리미엄 체험 스위치 (V13, 디버그 빌드에서만 쓰임) |
+| `v2.premiumOwned` | bool | Google Play 구매 확인 결과 캐시. 실행 때마다 Play에 다시 확인해 갱신, 오프라인이면 이 값 사용 (v1.7) |
 | `v2.galleryImported` | bool | 첫 가져오기를 마쳤는지 (V16) |
 | `v2.dismissedFolders` | List<String> | 삭제한 가져온 앨범의 폴더 이름 (V18) |
+| `v2.locale` | String? | 앱 언어 `ko`/`en`/`ja`/`zh`. 없으면 휴대폰 언어 |
+| `v2.textScale` | double | 앱 글꼴 배율 0.85 / 1.0 / 1.15 / 1.3 (기본 1.0) |
 
 ## 미디어
 

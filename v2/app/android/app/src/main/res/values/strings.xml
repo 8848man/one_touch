@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen name. Default for every language; add res/values-<lang>/strings.xml
+     with another app_name to show a different name in that language
+     (see v2/sdd_v2/localization.md). -->
+<resources>
+    <string name="app_name">폴더쏙</string>
+</resources>

@@ -32,6 +32,9 @@ class AlbumsState {
 
   List<Album> get visible => [for (final a in albums) if (a.isVisible) a];
 
+  /// Albums switched off (lower section of the album list).
+  List<Album> get hidden => [for (final a in albums) if (!a.isVisible) a];
+
   Album? get selected {
     for (final a in albums) {
       if (a.id == selectedId) return a;
@@ -68,7 +71,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
   bool get canActivateMore =>
       canActivateAlbum(activeCount: state.visible.length, premium: ref.read(premiumProvider));
 
-  String? validateName(String name, {String? exceptId}) =>
+  AlbumNameError? validateName(String name, {String? exceptId}) =>
       validateAlbumName(name, state.albums, exceptId: exceptId);
 
   /// Creates an album, appends it and selects it (V5). Throws [ArgumentError]
@@ -76,7 +79,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
   Future<Album> create(String rawName) async {
     final name = normalizeAlbumName(rawName);
     final error = validateName(name);
-    if (error != null) throw ArgumentError(error);
+    if (error != null) throw ArgumentError(error.name);
     final now = DateTime.now();
     final nextOrder = state.albums.isEmpty ? 0 : state.albums.map((a) => a.sortOrder).reduce(math.max) + 1;
     final album = Album(
@@ -99,11 +102,15 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
 
   /// V15/V16 — adds gallery folders the app has not seen yet (hidden). On the
   /// very first import with no albums at all, the newest few are switched on.
-  Future<void> importFolders(List<GalleryFolder> folders) async {
+  Future<void> importFolders(List<GalleryFolder> folders, {bool removeVanished = false}) async {
     final prefs = ref.read(appPrefsProvider);
     final firstRun = !prefs.galleryImported && state.albums.isEmpty;
+    // V21 — imported albums whose folder is gone leave the list. Not
+    // remembered as dismissed: if the folder comes back it is imported again.
+    final vanished = removeVanished ? vanishedImportedAlbumIds(state.albums, folders) : const <String>{};
+    final kept = vanished.isEmpty ? state.albums : [for (final a in state.albums) if (!vanished.contains(a.id)) a];
     final merged = mergeGalleryFolders(
-      state.albums,
+      kept,
       folders,
       now: DateTime.now(),
       dismissed: prefs.dismissedFolders,
@@ -113,12 +120,23 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     if (!prefs.galleryImported) await prefs.setGalleryImported();
   }
 
-  /// Reads the device gallery and imports new folders. Safe to call often.
+  /// V15/V21 — reads the device gallery: imports new folders and drops
+  /// imported albums whose folder is gone. Safe to call often (app start,
+  /// resume, list open, and every gallery change while the app is open).
+  /// Removal needs full photo access and a successful read, so a revoked or
+  /// "selected photos only" permission never wipes the list.
   Future<void> syncWithGallery() async {
     if (_syncing) return;
     _syncing = true;
     try {
-      await importFolders(await ref.read(mediaGalleryProvider).scanFolders());
+      final gallery = ref.read(mediaGalleryProvider);
+      final List<GalleryFolder> folders;
+      try {
+        folders = await gallery.scanFolders();
+      } catch (_) {
+        return; // Could not read the gallery: change nothing.
+      }
+      await importFolders(folders, removeVanished: await gallery.hasFullAccess());
     } finally {
       _syncing = false;
     }
@@ -143,12 +161,31 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
 
   /// V3/V9/V10/V13 — hiding the selected album reselects another visible one.
   /// Returns false (and changes nothing) when switching on would exceed the
-  /// free active-album limit.
-  Future<bool> setVisible(String id, bool visible) async {
+  /// free active-album limit. A switched-on album goes to the end of the
+  /// active section (= last chip); a switched-off one to the top of the
+  /// inactive section (V12).
+  Future<bool> setVisible(String id, bool visible) {
+    return moveToSection(id, visible: visible, index: visible ? state.visible.length : 0);
+  }
+
+  /// V12/V13 — moves an album into the active ([visible]) or inactive
+  /// section at [index] (e.g. dropped there by drag & drop). Returns false
+  /// when switching on would exceed the free active-album limit.
+  Future<bool> moveToSection(String id, {required bool visible, required int index}) async {
+    final target = state.albums.firstWhere((a) => a.id == id);
+    if (target.isVisible == visible) return true;
     if (visible && !canActivateMore) return false;
-    await _commit([for (final a in state.albums) a.id == id ? a.copyWith(isVisible: visible) : a]);
+    final on = [for (final a in state.visible) if (a.id != id) a];
+    final off = [for (final a in state.hidden) if (a.id != id) a];
+    final into = visible ? on : off;
+    into.insert(index.clamp(0, into.length), target.copyWith(isVisible: visible));
+    await _commit(_renumber([...on, ...off]));
     return true;
   }
+
+  /// Active albums first, then inactive ones, numbered 0..n.
+  static List<Album> _renumber(List<Album> ordered) =>
+      [for (var i = 0; i < ordered.length; i++) ordered[i].copyWith(sortOrder: i)];
 
   /// V7 — renames the album and its device folder. Android has no folder
   /// rename, so every photo/video is moved to a sibling folder with the new
@@ -157,7 +194,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
   Future<RenameResult> rename(String id, String rawName) async {
     final name = normalizeAlbumName(rawName);
     final error = validateName(name, exceptId: id);
-    if (error != null) throw ArgumentError(error);
+    if (error != null) throw ArgumentError(error.name);
     final album = state.albums.firstWhere((a) => a.id == id);
     final others = [for (final a in state.albums) if (a.id != id) a];
     final folder = uniqueFolderName(name, others);
@@ -208,13 +245,16 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
     }
   }
 
-  /// V12 — indices follow [ReorderableListView.onReorder] semantics.
-  Future<void> reorder(int oldIndex, int newIndex) async {
-    final list = [...state.albums];
+  /// V12 — reorders inside one section of the album list (active or
+  /// inactive). Indices follow [ReorderableListView.onReorder] semantics.
+  /// The active section's order is the camera chip order.
+  Future<void> reorderSection({required bool visible, required int oldIndex, required int newIndex}) async {
+    final section = visible ? [...state.visible] : [...state.hidden];
+    if (oldIndex < 0 || oldIndex >= section.length) return;
     if (newIndex > oldIndex) newIndex -= 1;
-    final moved = list.removeAt(oldIndex);
-    list.insert(newIndex, moved);
-    await _commit([for (var i = 0; i < list.length; i++) list[i].copyWith(sortOrder: i)]);
+    final moved = section.removeAt(oldIndex);
+    section.insert(newIndex.clamp(0, section.length), moved);
+    await _commit(_renumber(visible ? [...section, ...state.hidden] : [...state.visible, ...section]));
   }
 
   /// V11 — called after a successful capture only.

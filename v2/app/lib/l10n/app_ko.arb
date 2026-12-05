@@ -1,0 +1,431 @@
+{
+  "@@locale": "ko",
+  "appName": "폴더쏙",
+  "@appName": {
+    "description": "App name. Same as android/app/src/main/res/values*/strings.xml app_name."
+  },
+  "ok": "확인",
+  "@ok": {},
+  "cancel": "취소",
+  "@cancel": {},
+  "close": "닫기",
+  "@close": {},
+  "delete": "삭제",
+  "@delete": {},
+  "save": "저장",
+  "@save": {},
+  "back": "뒤로",
+  "@back": {},
+  "settings": "설정",
+  "@settings": {},
+  "retry": "다시 시도",
+  "@retry": {},
+  "permTitle": "시작하려면 권한이 필요해요",
+  "@permTitle": {},
+  "permCamera": "카메라",
+  "@permCamera": {},
+  "permCameraBody": "사진과 동영상을 찍어요.",
+  "@permCameraBody": {},
+  "permMedia": "사진 및 동영상",
+  "@permMedia": {},
+  "permMediaBody": "찍은 사진을 고른 앨범에 바로 저장하고, 기존 앨범을 불러와요.",
+  "@permMediaBody": {},
+  "permMic": "마이크 (선택)",
+  "@permMic": {},
+  "permMicBody": "동영상 모드를 처음 켤 때 물어봐요. 허용하지 않으면 소리 없이 녹화돼요.",
+  "@permMicBody": {},
+  "permDenied": "권한이 허용되지 않았어요. 다시 시도하거나 설정에서 직접 허용해 주세요.",
+  "@permDenied": {},
+  "permAllowStart": "허용하고 시작하기",
+  "@permAllowStart": {},
+  "openSettings": "설정 열기",
+  "@openSettings": {},
+  "paymentNotReady": "결제 기능은 아직 준비중입니다.",
+  "@paymentNotReady": {},
+  "paymentTitle": "프리미엄으로 업그레이드",
+  "@paymentTitle": {},
+  "freeLimitShort": "무료로는 앨범을 {limit}개까지 켜 둘 수 있어요.",
+  "@freeLimitShort": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "benefitUnlimited": "켜 둘 수 있는 앨범 수 제한 없음",
+  "@benefitUnlimited": {},
+  "benefitAllChips": "모든 앨범을 카메라 칩에서 바로 선택",
+  "@benefitAllChips": {},
+  "premium": "프리미엄",
+  "@premium": {},
+  "premiumPrice": "4,900원",
+  "@premiumPrice": {},
+  "payNow": "결제하기",
+  "@payNow": {},
+  "restorePurchase": "구매 복원",
+  "@restorePurchase": {},
+  "plansTitle": "요금제 안내",
+  "@plansTitle": {},
+  "planFree": "무료",
+  "@planFree": {},
+  "planFreeBody": "앨범을 {limit}개까지 켜 두고 쓸 수 있어요.",
+  "@planFreeBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "planPremiumBody": "켜 둘 수 있는 앨범 수에 제한이 없어요.\n한 번 결제하면 계속 쓸 수 있어요 (정기 결제 없음).",
+  "@planPremiumBody": {},
+  "startPremium": "프리미엄 시작하기",
+  "@startPremium": {},
+  "settingsPlanSection": "요금제",
+  "@settingsPlanSection": {},
+  "premiumTrialActive": "프리미엄 체험 중",
+  "@premiumTrialActive": {},
+  "freePlanSummary": "무료 · 앨범 {limit}개까지 켜기",
+  "@freePlanSummary": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumTrial": "프리미엄 체험 (테스트)",
+  "@premiumTrial": {},
+  "premiumTrialBody": "결제 없이 앨범 수 제한을 풀어요",
+  "@premiumTrialBody": {},
+  "settingsDisplaySection": "화면",
+  "@settingsDisplaySection": {},
+  "fontSize": "글꼴 크기",
+  "@fontSize": {},
+  "fontSizeSmall": "작게",
+  "@fontSizeSmall": {},
+  "fontSizeNormal": "보통",
+  "@fontSizeNormal": {},
+  "fontSizeLarge": "크게",
+  "@fontSizeLarge": {},
+  "fontSizeXLarge": "아주 크게",
+  "@fontSizeXLarge": {},
+  "fontSizeNote": "휴대폰 글꼴 크기 설정에 곱해서 적용돼요.",
+  "@fontSizeNote": {},
+  "fontSizePreview": "미리보기: 여행 앨범에 사진을 저장했어요.",
+  "@fontSizePreview": {},
+  "language": "언어",
+  "@language": {},
+  "languageSystem": "휴대폰 설정 따름",
+  "@languageSystem": {},
+  "settingsAppSection": "앱",
+  "@settingsAppSection": {},
+  "appInfo": "앱 정보",
+  "@appInfo": {},
+  "terms": "이용약관",
+  "@terms": {},
+  "contact": "문의하기",
+  "@contact": {},
+  "dataNotice": "데이터 안내",
+  "@dataNotice": {},
+  "newAlbumTitle": "새로운 앨범 추가",
+  "@newAlbumTitle": {},
+  "albumNameHint": "앨범 이름",
+  "@albumNameHint": {},
+  "freeLimitTitle": "구매가 필요해요",
+  "@freeLimitTitle": {},
+  "freeLimitBody": "무료로는 앨범을 {limit}개까지 켜 둘 수 있어요. 다른 앨범을 끄거나 요금제를 확인해 주세요.",
+  "@freeLimitBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "viewPremium": "프리미엄 보기",
+  "@viewPremium": {},
+  "deleteAlbumTitle": "앨범 삭제",
+  "@deleteAlbumTitle": {},
+  "deleteAlbumConfirm": "{name} 앨범을 삭제하시겠습니까?",
+  "@deleteAlbumConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumHasNoPhotos": "이 앨범에는 사진이 없어요.",
+  "@albumHasNoPhotos": {},
+  "deleteHow": "{name} 앨범을 어떻게 삭제할까요?",
+  "@deleteHow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromAppOnly": "앱에서만 빼기",
+  "@removeFromAppOnly": {},
+  "removeFromAppOnlyBody": "기기에 저장된 사진은 그대로 남아요.",
+  "@removeFromAppOnlyBody": {},
+  "deleteWithPhotos": "사진까지 삭제 ({count}개)",
+  "@deleteWithPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteWithPhotosBody": "사진·동영상이 휴지통으로 이동해요. 30일 뒤 완전히 삭제돼요.",
+  "@deleteWithPhotosBody": {},
+  "deleteSureTitle": "정말 삭제할까요?",
+  "@deleteSureTitle": {},
+  "deleteSystemCount": "사진·동영상 {count}개가 휴지통으로 이동해요.",
+  "@deleteSystemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteSystemNote": "{name}은(는) 기기 카메라나 다른 앱이 쓰는 폴더예요. 그 앱에서도 사진이 사라져요.",
+  "@deleteSystemNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePhotosTitle": "사진 삭제",
+  "@deletePhotosTitle": {},
+  "noTrashDelete": "이 기기에는 휴지통이 없어 사진·동영상 {count}개가 바로 삭제돼요.",
+  "@noTrashDelete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteFailed": "사진을 삭제하지 못했어요. 다시 시도해 주세요.",
+  "@deleteFailed": {},
+  "deleteCanceled": "삭제를 취소했어요.",
+  "@deleteCanceled": {},
+  "deletedAlbumAndPhotos": "앨범과 사진 {count}개를 삭제했어요.",
+  "@deletedAlbumAndPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedAlbumTrashed": "앨범을 삭제하고 사진 {count}개를 휴지통으로 옮겼어요.",
+  "@deletedAlbumTrashed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameNameOnly": "이 기기에서는 앱 속 이름만 바뀌어요. 갤러리 폴더 이름은 그대로예요.",
+  "@renameNameOnly": {},
+  "renameDenied": "갤러리 폴더 이름을 바꾸지 못했어요. 확인 창에서 허용해 주세요.",
+  "@renameDenied": {},
+  "albumListTitle": "앨범 리스트",
+  "@albumListTitle": {},
+  "noAlbums": "아직 앨범이 없어요.",
+  "@noAlbums": {},
+  "activeAlbums": "켜 둔 앨범",
+  "@activeAlbums": {},
+  "activeEmpty": "켜 둔 앨범이 없어요. 아래에서 스위치를 켜거나 끌어다 놓으세요.",
+  "@activeEmpty": {},
+  "inactiveAlbums": "꺼 둔 앨범",
+  "@inactiveAlbums": {},
+  "inactiveEmpty": "꺼 둔 앨범이 없어요.",
+  "@inactiveEmpty": {},
+  "editName": "이름 편집",
+  "@editName": {},
+  "actionFailed": "처리하지 못했어요. 다시 시도해 주세요.",
+  "@actionFailed": {},
+  "noOtherAlbum": "옮길 다른 앨범이 없어요.",
+  "@noOtherAlbum": {},
+  "movedTo": "{count}개를 {name}(으)로 옮겼어요.",
+  "@movedTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDenied": "옮기지 못했어요. 확인 창에서 허용해 주세요.",
+  "@moveDenied": {},
+  "moveUnsupported": "이 기기(Android 10 이하)에서는 앨범 이동을 지원하지 않아요.",
+  "@moveUnsupported": {},
+  "deleteItemsConfirm": "{count}개 항목을 삭제할까요?",
+  "@deleteItemsConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noTrashNote": "이 기기에는 휴지통이 없어 바로 삭제돼요.",
+  "@noTrashNote": {},
+  "deletedItems": "{count}개를 삭제했어요.",
+  "@deletedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashedItems": "{count}개를 휴지통으로 옮겼어요. 30일 안에 갤러리 앱에서 복원할 수 있어요.",
+  "@trashedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelSelection": "선택 취소",
+  "@cancelSelection": {},
+  "selectedCount": "{count}개 선택",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "전체 선택",
+  "@selectAll": {},
+  "deselectAll": "선택 해제",
+  "@deselectAll": {},
+  "loadFailed": "사진을 불러오지 못했어요.",
+  "@loadFailed": {},
+  "noPhotos": "아직 찍은 사진이 없어요.",
+  "@noPhotos": {},
+  "moveToAlbum": "앨범 이동",
+  "@moveToAlbum": {},
+  "moveTargetTitle": "어느 앨범으로 옮길까요?",
+  "@moveTargetTitle": {},
+  "playInGallery": "동영상은 갤러리 앱에서 재생해 주세요.",
+  "@playInGallery": {},
+  "switchCamera": "전면/후면 전환",
+  "@switchCamera": {},
+  "albumList": "앨범 리스트",
+  "@albumList": {},
+  "createAlbumPrompt": "앨범을 만들어 주세요",
+  "@createAlbumPrompt": {},
+  "turnOnAlbumPrompt": "표시할 앨범을 켜 주세요",
+  "@turnOnAlbumPrompt": {},
+  "viewAlbumPhotos": "앨범 사진 보기",
+  "@viewAlbumPhotos": {},
+  "newAlbum": "새 앨범",
+  "@newAlbum": {},
+  "takePicture": "촬영",
+  "@takePicture": {},
+  "stopRecording": "녹화 정지",
+  "@stopRecording": {},
+  "modePhoto": "사진",
+  "@modePhoto": {},
+  "modeVideo": "동영상",
+  "@modeVideo": {},
+  "saveFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+  "@saveFailed": {},
+  "noCamera": "사용할 수 있는 카메라가 없어요.",
+  "@noCamera": {},
+  "cameraOpenFailed": "카메라를 열 수 없어요.",
+  "@cameraOpenFailed": {},
+  "micDenied": "마이크 권한이 없어 소리 없이 녹화돼요.",
+  "@micDenied": {},
+  "cameraNotReady": "카메라가 아직 준비되지 않았어요.",
+  "@cameraNotReady": {},
+  "createAlbumFirst": "먼저 앨범을 만들어 주세요.",
+  "@createAlbumFirst": {},
+  "recordFailed": "녹화를 시작할 수 없어요.",
+  "@recordFailed": {},
+  "nameEmpty": "앨범 이름을 입력해 주세요.",
+  "@nameEmpty": {},
+  "nameDuplicate": "동일한 이름의 앨범이 이미 존재합니다.",
+  "@nameDuplicate": {},
+  "nameTooLong": "앨범 이름은 영문 {max}자, 한글 {maxWide}자까지 쓸 수 있어요.",
+  "@nameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "maxWide": {
+        "type": "int"
+      }
+    }
+  },
+  "nameInvalidChars": "이름에 \\ / : * ? \" < > | 는 쓸 수 없어요.",
+  "@nameInvalidChars": {},
+  "resizeSections": "켜 둔 앨범 목록 크기 조절",
+  "@resizeSections": {},
+  "contactBody": "불편한 점이나 바라는 기능이 있으면 알려주세요. 보통 영업일 기준 3일 안에 답장드려요.",
+  "@contactBody": {},
+  "contactEmail": "메일 주소",
+  "@contactEmail": {},
+  "copyEmail": "메일 주소 복사",
+  "@copyEmail": {},
+  "emailCopied": "메일 주소를 복사했어요.",
+  "@emailCopied": {},
+  "termsKoreanOnly": "",
+  "@termsKoreanOnly": {},
+  "docLoadFailed": "문서를 불러오지 못했어요.",
+  "@docLoadFailed": {},
+  "premiumOriginalPrice": "9,800원",
+  "@premiumOriginalPrice": {
+    "description": "Regular price, shown struck through next to premiumPrice."
+  },
+  "saleBadge": "50% 할인",
+  "@saleBadge": {},
+  "privacyPolicy": "개인정보 처리방침",
+  "@privacyPolicy": {},
+  "flashOff": "플래시 끔",
+  "@flashOff": {},
+  "flashAuto": "플래시 자동",
+  "@flashAuto": {},
+  "flashOn": "플래시 켬",
+  "@flashOn": {},
+  "timerOff": "타이머 끔",
+  "@timerOff": {},
+  "timerSeconds": "타이머 {seconds}초",
+  "@timerSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelTimer": "타이머 취소",
+  "@cancelTimer": {},
+  "gridLines": "격자",
+  "@gridLines": {},
+  "zoomTo": "{zoom} 줌",
+  "@zoomTo": {
+    "placeholders": {
+      "zoom": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumOwned": "프리미엄 사용 중",
+  "@premiumOwned": {},
+  "purchaseDone": "프리미엄이 적용됐어요. 고마워요!",
+  "@purchaseDone": {},
+  "purchasePending": "결제가 확인되면 프리미엄이 켜져요.",
+  "@purchasePending": {},
+  "purchaseFailed": "결제하지 못했어요. 다시 시도해 주세요.",
+  "@purchaseFailed": {},
+  "restoreDone": "구매 내역을 복원했어요.",
+  "@restoreDone": {},
+  "restoreNone": "이 Google 계정에는 구매 내역이 없어요.",
+  "@restoreNone": {},
+  "storeUnavailable": "Play 스토어에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.",
+  "@storeUnavailable": {},
+  "purchaseNotice": "Google Play로 1회 결제되며 정기 결제는 없어요. 구매 후 프리미엄 기능을 사용하면 청약철회가 제한될 수 있어요.",
+  "@purchaseNotice": {}
+}
