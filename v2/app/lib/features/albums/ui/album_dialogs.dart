@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -125,10 +127,12 @@ Future<void> confirmDeleteAlbum(BuildContext context, WidgetRef ref, Album album
     showAppToast(context, l10n.deleteCanceled);
     return;
   }
+  await gallery.deleteEmptyAlbum(album.folderName);
   await notifier.delete(album.id);
   refreshMediaFrom(ref);
   if (context.mounted) {
-    showAppToast(context, permanent ? l10n.deletedAlbumAndPhotos(removed) : l10n.deletedAlbumTrashed(removed));
+    showAppToast(context, permanent ? l10n.deletedAlbumAndPhotos(removed)
+        : Platform.isIOS ? l10n.iosDeletedAlbumTrashed(removed) : l10n.deletedAlbumTrashed(removed));
   }
 }
 
@@ -160,7 +164,7 @@ class _DeleteChoiceDialog extends StatelessWidget {
           _ChoiceTile(
             icon: Icons.delete_outline,
             title: l10n.deleteWithPhotos(count),
-            subtitle: l10n.deleteWithPhotosBody,
+            subtitle: Platform.isIOS ? l10n.iosDeleteWithPhotosBody : l10n.deleteWithPhotosBody,
             danger: true,
             onTap: () => Navigator.pop(context, _DeleteChoice.withMedia),
           ),

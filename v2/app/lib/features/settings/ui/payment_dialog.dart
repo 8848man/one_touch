@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,14 +20,14 @@ Future<void> showPaymentDialog(BuildContext context) {
 }
 
 /// Localized text for a [BillingMessage].
-String billingMessageText(AppLocalizations l10n, BillingMessage message) {
+String billingMessageText(AppLocalizations l10n, BillingMessage message, {bool isIOS = false}) {
   return switch (message) {
     BillingMessage.purchased => l10n.purchaseDone,
     BillingMessage.pending => l10n.purchasePending,
     BillingMessage.failed => l10n.purchaseFailed,
     BillingMessage.restored => l10n.restoreDone,
     BillingMessage.nothingToRestore => l10n.restoreNone,
-    BillingMessage.storeUnavailable => l10n.storeUnavailable,
+    BillingMessage.storeUnavailable => isIOS ? l10n.iosStoreUnavailable : l10n.storeUnavailable,
   };
 }
 
@@ -41,7 +43,7 @@ class _PaymentDialog extends ConsumerWidget {
     ref.listen<BillingState>(billingProvider, (previous, next) {
       final message = next.message;
       if (message == null || next.messageTick == previous?.messageTick) return;
-      showAppToast(context, billingMessageText(l10n, message));
+      showAppToast(context, billingMessageText(l10n, message, isIOS: Platform.isIOS));
       if (message == BillingMessage.purchased || message == BillingMessage.restored) {
         Navigator.of(context).maybePop();
       }
@@ -109,7 +111,7 @@ class _PaymentDialog extends ConsumerWidget {
             const SizedBox(height: AppSpace.s),
             // Shown before paying, as the terms promise (청약철회 제한 안내).
             Text(
-              l10n.purchaseNotice,
+              Platform.isIOS ? l10n.iosPurchaseNotice : l10n.purchaseNotice,
               textAlign: TextAlign.center,
               style: AppText.caption,
             ),
@@ -168,10 +170,17 @@ class PremiumPriceTag extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    // The charged price comes from Play (local currency); the app's own text
-    // is used until the store answers.
-    final price = ref.watch(billingProvider.select((b) => b.product?.price)) ?? l10n.premiumPrice;
+    final storePrice = ref.watch(billingProvider.select((b) => b.product?.price));
     final end = alignment == CrossAxisAlignment.end;
+    if (Platform.isIOS) {
+      return Text(
+        storePrice ?? l10n.iosStoreUnavailable,
+        textAlign: end ? TextAlign.end : TextAlign.start,
+        style: AppText.title.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+      );
+    }
+    // The Android fallback price is shown until Google Play answers.
+    final price = storePrice ?? l10n.premiumPrice;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: alignment,

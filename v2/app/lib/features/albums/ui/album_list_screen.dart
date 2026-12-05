@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -148,7 +149,7 @@ class _AlbumListScreenState extends ConsumerState<AlbumListScreen> with SingleTi
       case RenameResult.nameOnly:
         _snack(context.l10n.renameNameOnly);
       case RenameResult.denied:
-        _snack(context.l10n.renameDenied);
+        _snack(Platform.isIOS ? context.l10n.iosRenameDenied : context.l10n.renameDenied);
     }
   }
 

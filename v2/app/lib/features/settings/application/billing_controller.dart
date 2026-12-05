@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -94,7 +95,8 @@ class BillingController extends Notifier<BillingState> {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           await ref.read(premiumProvider.notifier).setOwned(true);
-          state = state.copyWith(busy: false, message: BillingMessage.purchased);
+          state = state.copyWith(busy: false, message: p.status == PurchaseStatus.restored
+              ? BillingMessage.restored : BillingMessage.purchased);
         case PurchaseStatus.error:
           state = state.copyWith(busy: false, message: BillingMessage.failed);
         case PurchaseStatus.canceled:
@@ -133,6 +135,17 @@ class BillingController extends Notifier<BillingState> {
   Future<void> restore() async {
     if (state.busy) return;
     state = state.copyWith(busy: true);
+    if (Platform.isIOS) {
+      try {
+        await _service.restorePurchases();
+        // StoreKit reports restored transactions through the purchase stream.
+        // It does not reliably report an empty restore result here.
+        state = state.copyWith(busy: false);
+      } catch (_) {
+        state = state.copyWith(busy: false, message: BillingMessage.failed);
+      }
+      return;
+    }
     bool? owned;
     try {
       owned = await _syncOwnership();

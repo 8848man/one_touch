@@ -44,12 +44,41 @@ class TrashOutcome {
 /// gallery_repository_impl.dart: `relativePath` creates the MediaStore folder
 /// on the first write and reuses it afterwards (validated in the MVP spike).
 class MediaGallery {
+  static const _iosAlbums = MethodChannel('folderssok/photo_albums');
   static String _stamp() => DateTime.now().millisecondsSinceEpoch.toString();
+
+  static String _albumName(String path) => path.split('/').where((part) => part.isNotEmpty).last;
+
+  Future<AssetPathEntity> _iosAlbum(String name, {bool create = false}) async {
+    final paths = await _fetchPaths();
+    for (final path in paths) {
+      if (path.name == name && path.albumType == 1 &&
+          path.albumTypeEx?.darwin?.type != PMDarwinAssetCollectionType.smartAlbum) {
+        return path;
+      }
+    }
+    if (create) {
+      final path = await PhotoManager.editor.darwin.createAlbum(name);
+      if (path != null) return path;
+    }
+    throw StateError('Photo album unavailable: $name');
+  }
+
+  Future<void> createAlbum(String name) async {
+    if (Platform.isIOS) await _iosAlbum(name, create: true);
+  }
+
+  Future<bool> renameAlbum(String oldName, String newName) async {
+    if (!Platform.isIOS) return false;
+    final album = await _iosAlbum(oldName);
+    return await _iosAlbums.invokeMethod<bool>('rename', {'id': album.id, 'name': newName}) ?? false;
+  }
 
   /// Saves into [relativePath]; if that folder is not writable for this app
   /// (e.g. another app's private media folder), retries in [fallbackPath]
   /// (sdd_v2 V17 / R3).
   Future<void> saveImage(String filePath, {required String relativePath, required String fallbackPath}) {
+    if (Platform.isIOS) return _saveIos(filePath, _albumName(relativePath), video: false);
     return _withFallback(
       relativePath,
       fallbackPath,
@@ -62,6 +91,7 @@ class MediaGallery {
   }
 
   Future<void> saveVideo(String filePath, {required String relativePath, required String fallbackPath}) {
+    if (Platform.isIOS) return _saveIos(filePath, _albumName(relativePath), video: true);
     return _withFallback(
       relativePath,
       fallbackPath,
@@ -71,6 +101,16 @@ class MediaGallery {
         relativePath: path,
       ),
     );
+  }
+
+  Future<void> _saveIos(String filePath, String albumName, {required bool video}) async {
+    final album = await _iosAlbum(albumName, create: true);
+    final saved = await _iosAlbums.invokeMethod<bool>('save', {
+      'albumId': album.id,
+      'path': filePath,
+      'video': video,
+    });
+    if (saved != true) throw StateError('Could not save to Photos album: $albumName');
   }
 
   Future<void> _withFallback(String primary, String fallback, Future<Object?> Function(String path) save) async {
@@ -89,7 +129,11 @@ class MediaGallery {
 
   Future<List<AssetPathEntity>> _paths() async {
     try {
-      return await _fetchPaths();
+      final paths = await _fetchPaths();
+      return Platform.isIOS
+          ? [for (final path in paths)
+              if (path.albumType == 1 && path.albumTypeEx?.darwin?.type != PMDarwinAssetCollectionType.smartAlbum) path]
+          : paths;
     } catch (_) {
       return const [];
     }
@@ -124,6 +168,7 @@ class MediaGallery {
   Future<List<GalleryFolder>> scanFolders() async {
     final byName = <String, GalleryFolder>{};
     for (final path in await _fetchPaths()) {
+      if (Platform.isIOS && path.albumTypeEx?.darwin?.type == PMDarwinAssetCollectionType.smartAlbum) continue;
       final count = await path.assetCountAsync;
       if (count == 0) continue;
       AssetEntity? newest;
@@ -134,7 +179,7 @@ class MediaGallery {
         newest = null;
       }
       final latestAt = newest?.createDateTime;
-      final relativePath = _usableRelativePath(newest?.relativePath);
+      final relativePath = Platform.isIOS ? null : _usableRelativePath(newest?.relativePath);
       final previous = byName[path.name];
       if (previous == null) {
         byName[path.name] = GalleryFolder(
@@ -240,8 +285,27 @@ class MediaGallery {
 
   /// Moves [assets] into [targetPath] by rewriting their RELATIVE_PATH.
   /// Android 11+ shows one system confirmation for the whole batch.
-  Future<MoveOutcome> moveAssets(List<AssetEntity> assets, String targetPath) async {
+  Future<MoveOutcome> moveAssets(List<AssetEntity> assets, String targetPath, {String? sourceName}) async {
     if (assets.isEmpty) return const MoveOutcome(MoveStatus.empty);
+    if (Platform.isIOS) {
+      if (sourceName == null) return const MoveOutcome(MoveStatus.unsupported);
+      final source = await _iosAlbum(sourceName);
+      if (source.albumTypeEx?.darwin?.type == PMDarwinAssetCollectionType.smartAlbum) {
+        return const MoveOutcome(MoveStatus.unsupported);
+      }
+      final target = await _iosAlbum(_albumName(targetPath), create: true);
+      if (source.id == target.id) return const MoveOutcome(MoveStatus.empty);
+      try {
+        final moved = await _iosAlbums.invokeMethod<bool>('move', {
+          'sourceId': source.id,
+          'targetId': target.id,
+          'assetIds': [for (final asset in assets) asset.id],
+        });
+        return moved == true ? MoveOutcome(MoveStatus.moved, assets.length) : const MoveOutcome(MoveStatus.denied);
+      } catch (_) {
+        return const MoveOutcome(MoveStatus.denied);
+      }
+    }
     try {
       final ok = await PhotoManager.editor.android.moveAssetsToPath(entities: assets, targetPath: asDir(targetPath));
       return ok ? MoveOutcome(MoveStatus.moved, assets.length) : const MoveOutcome(MoveStatus.denied);
@@ -257,6 +321,10 @@ class MediaGallery {
   /// Renames a gallery folder: Android has no folder rename, so every photo
   /// and video of [folderName] is moved to [targetPath] (sdd_v2 V7).
   Future<MoveOutcome> moveFolder(String folderName, String targetPath) async {
+    if (Platform.isIOS) {
+      final changed = await renameAlbum(folderName, _albumName(targetPath));
+      return MoveOutcome(changed ? MoveStatus.moved : MoveStatus.denied);
+    }
     return moveAssets(await list(folderName, limit: 1 << 30), targetPath);
   }
 
@@ -264,6 +332,7 @@ class MediaGallery {
   /// days; the system asks for confirmation).
   Future<TrashOutcome> trash(List<AssetEntity> assets) async {
     if (assets.isEmpty) return const TrashOutcome(0);
+    if (Platform.isIOS) return TrashOutcome((await PhotoManager.editor.deleteWithIds([for (final a in assets) a.id])).length);
     try {
       final ids = await PhotoManager.editor.android.moveToTrash(assets);
       return TrashOutcome(ids.length);
@@ -277,5 +346,16 @@ class MediaGallery {
   Future<int> deletePermanently(List<AssetEntity> assets) async {
     final ids = await PhotoManager.editor.deleteWithIds([for (final a in assets) a.id]);
     return ids.length;
+  }
+
+  /// Deletes only the Photos album; its assets have already been removed.
+  Future<void> deleteEmptyAlbum(String name) async {
+    if (!Platform.isIOS) return;
+    try {
+      final album = await _iosAlbum(name);
+      await PhotoManager.editor.darwin.deletePath(album);
+    } catch (_) {
+      // Deleting the empty album is best effort after the media was deleted.
+    }
   }
 }

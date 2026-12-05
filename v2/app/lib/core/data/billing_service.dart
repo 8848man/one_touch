@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
@@ -41,9 +42,13 @@ class BillingService {
   /// are no longer listed, so this also takes premium away after a refund.
   /// Null when Play could not be asked (offline, no Play Store).
   Future<List<PurchaseDetails>?> ownedPurchases() async {
+    if (!Platform.isAndroid) return null;
     final android = _iap.getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
     final response = await android.queryPastPurchases();
     if (response.error != null) return null;
     return response.pastPurchases;
   }
+
+  /// StoreKit sends restored purchases through [purchases].
+  Future<void> restorePurchases() => _iap.restorePurchases();
 }

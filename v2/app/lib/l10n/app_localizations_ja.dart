@@ -495,4 +495,30 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get purchaseNotice =>
       'Google Playでの1回払いで、定期課金はありません。購入後にプレミアム機能を使うと、申込みの撤回が制限される場合があります。';
+
+  @override
+  String get iosMoveUnsupported => 'このアルバムから写真を移動できません。';
+
+  @override
+  String get iosRenameDenied => '写真アプリのアルバム名を変更できませんでした。写真へのアクセス権を確認してください。';
+
+  @override
+  String get iosDeleteWithPhotosBody => '写真アプリの「最近削除した項目」に移動し、ほかのアルバムからも消えます。';
+
+  @override
+  String get iosStoreUnavailable => 'App Storeに接続できません。しばらくしてからお試しください。';
+
+  @override
+  String get iosPurchaseNotice =>
+      'App Storeでの1回払いで、定期課金はありません。プレミアム利用後はキャンセルが制限される場合があります。';
+
+  @override
+  String iosTrashedItems(int count) {
+    return '$count件を写真アプリの「最近削除した項目」に移動しました。';
+  }
+
+  @override
+  String iosDeletedAlbumTrashed(int count) {
+    return 'アルバムを削除し、$count件を「最近削除した項目」に移動しました。';
+  }
 }

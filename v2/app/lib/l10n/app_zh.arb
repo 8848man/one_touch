@@ -148,5 +148,12 @@
   "restoreDone": "已恢复购买。",
   "restoreNone": "此 Google 账号没有购买记录。",
   "storeUnavailable": "无法连接 Play 商店，请稍后再试。",
-  "purchaseNotice": "通过 Google Play 一次性付款，无订阅。购买后使用高级版功能，可能无法撤销购买。"
+  "purchaseNotice": "通过 Google Play 一次性付款，无订阅。购买后使用高级版功能，可能无法撤销购买。",
+  "iosMoveUnsupported": "无法从此相册移动照片。",
+  "iosRenameDenied": "无法重命名照片应用中的相册，请检查照片访问权限。",
+  "iosDeleteWithPhotosBody": "照片将移至照片应用的“最近删除”，也会从其他相册中消失。",
+  "iosStoreUnavailable": "无法连接 App Store，请稍后重试。",
+  "iosPurchaseNotice": "通过 App Store 一次性付款，无订阅。使用高级版后可能无法取消购买。",
+  "iosTrashedItems": "已将 {count} 项移至照片应用的“最近删除”。",
+  "iosDeletedAlbumTrashed": "已删除相册，并将 {count} 项移至“最近删除”。"
 }

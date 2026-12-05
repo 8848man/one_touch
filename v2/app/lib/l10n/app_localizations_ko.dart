@@ -496,4 +496,31 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get purchaseNotice =>
       'Google Play로 1회 결제되며 정기 결제는 없어요. 구매 후 프리미엄 기능을 사용하면 청약철회가 제한될 수 있어요.';
+
+  @override
+  String get iosMoveUnsupported => '이 앨범에서는 사진을 옮길 수 없어요.';
+
+  @override
+  String get iosRenameDenied => '사진 앱의 앨범 이름을 바꾸지 못했어요. 사진 접근 권한을 확인해 주세요.';
+
+  @override
+  String get iosDeleteWithPhotosBody =>
+      '사진 앱의 \'최근 삭제된 항목\'으로 이동해요. 다른 앨범에서도 사라져요.';
+
+  @override
+  String get iosStoreUnavailable => 'App Store에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get iosPurchaseNotice =>
+      'App Store로 1회 결제되며 정기 결제는 없어요. 구매 후 프리미엄 기능을 사용하면 청약철회가 제한될 수 있어요.';
+
+  @override
+  String iosTrashedItems(int count) {
+    return '$count개를 사진 앱의 \'최근 삭제된 항목\'으로 옮겼어요.';
+  }
+
+  @override
+  String iosDeletedAlbumTrashed(int count) {
+    return '앨범을 삭제하고 사진 $count개를 \'최근 삭제된 항목\'으로 옮겼어요.';
+  }
 }

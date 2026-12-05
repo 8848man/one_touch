@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -90,6 +91,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
       sortOrder: nextOrder,
       createdAt: now,
     );
+    if (Platform.isIOS) await ref.read(mediaGalleryProvider).createAlbum(album.folderName);
     await _commit([...state.albums, album], preferredId: album.id);
     // V18 — a new album that reuses a dismissed folder brings that folder back.
     final prefs = ref.read(appPrefsProvider);
@@ -213,7 +215,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
           await _replace(album.copyWith(
             displayName: name,
             folderName: folder,
-            relativePath: album.relativePath == null ? null : target,
+            relativePath: Platform.isIOS || album.relativePath == null ? null : target,
           ));
           refreshMedia(ref);
           return RenameResult.renamed;
@@ -239,7 +241,7 @@ class AlbumsNotifier extends Notifier<AlbumsState> {
       if (a.id == id) removed = a;
     }
     await _commit([for (final a in state.albums) if (a.id != id) a]);
-    if (removed != null && removed.isImported) {
+    if (removed != null && (removed.isImported || Platform.isIOS)) {
       final prefs = ref.read(appPrefsProvider);
       await prefs.setDismissedFolders({...prefs.dismissedFolders, removed.folderName});
     }
